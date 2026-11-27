@@ -15,14 +15,34 @@ export type ScreenState =
   | 'train-biernik-adj'
   | 'train-biernik-phrases'
   | 'train-biernik-pronouns'
+  | 'train-dopelniacz-blitz'
   | 'rules-gender'
   | 'rules-plural'
   | 'rules-virile'
-  | 'rules-biernik';
+  | 'rules-biernik'
+  | 'rules-dopelniacz';
 
 export type PluralSubMode = 'nouns' | 'adjectives' | 'phrases';
 export type VirileSubMode = 'nouns' | 'adjectives' | 'phrases';
 export type BiernikSubMode = 'nouns' | 'adjectives' | 'phrases' | 'pronouns';
+
+export interface DopełniaczNounBlitzItem {
+  id: string;
+  word: string;
+  translation: string;
+  correctEnding: '-a' | '-u';
+  correctForm: string;
+  incorrectForm: string;
+  category: string;
+  containerPhrase?: {
+    container: string;
+    fullPhrase: string;
+    translation: string;
+  };
+  hasFleetingE?: boolean;
+  eRuchomeHint?: string;
+  ruleExplanation: string;
+}
 
 export interface BiernikItem {
   id: string;

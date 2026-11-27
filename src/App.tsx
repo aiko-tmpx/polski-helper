@@ -11,6 +11,7 @@ import { GenderModule } from './components/GenderModule';
 import { PluralModule } from './components/PluralModule';
 import { VirileModule } from './components/VirileModule';
 import { BiernikModule } from './components/BiernikModule';
+import { DopelniaczBlitzModule } from './components/DopelniaczBlitzModule';
 import { FullscreenRules } from './components/FullscreenRules';
 import { type Theme, getInitialTheme, applyTheme } from './utils/theme';
 
@@ -216,6 +217,14 @@ export const App: React.FC = () => {
           />
         )}
 
+        {/* 6.4 Dopełniacz Blitz Training */}
+        {currentScreen === 'train-dopelniacz-blitz' && (
+          <DopelniaczBlitzModule
+            onBackToMenu={() => setCurrentScreen('menu')}
+            onOpenRules={() => navigateTo('rules-dopelniacz')}
+          />
+        )}
+
         {/* 7. Fullscreen Rules: Gender */}
         {currentScreen === 'rules-gender' && (
           <FullscreenRules
@@ -244,6 +253,14 @@ export const App: React.FC = () => {
         {currentScreen === 'rules-biernik' && (
           <FullscreenRules
             type="biernik"
+            onClose={handleCloseRules}
+          />
+        )}
+
+        {/* 11. Fullscreen Rules: Dopełniacz */}
+        {currentScreen === 'rules-dopelniacz' && (
+          <FullscreenRules
+            type="dopelniacz"
             onClose={handleCloseRules}
           />
         )}

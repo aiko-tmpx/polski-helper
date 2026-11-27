@@ -15,7 +15,7 @@ import {
 import { ArrowLeft, AlertCircle } from 'lucide-react';
 
 interface FullscreenRulesProps {
-  type: 'gender' | 'plural' | 'virile' | 'biernik';
+  type: 'gender' | 'plural' | 'virile' | 'biernik' | 'dopelniacz';
   onClose: () => void;
 }
 
@@ -29,7 +29,9 @@ export const FullscreenRules: React.FC<FullscreenRulesProps> = ({ type, onClose 
       ? 'Множественное: вещи и женщины'
       : type === 'virile'
       ? 'Множественное: мужчины (oni)'
-      : 'Винительный падеж (Biernik — kogo? co?)';
+      : type === 'biernik'
+      ? 'Винительный падеж (Biernik — kogo? co?)'
+      : 'Родительный падеж (Dopełniacz: -a czy -u?)';
 
   const subtitle =
     type === 'gender'
@@ -38,7 +40,9 @@ export const FullscreenRules: React.FC<FullscreenRulesProps> = ({ type, onClose 
       ? 'Правила окончаний для категории niemęskoosobowy (one / te).'
       : type === 'virile'
       ? 'Окончания и чередования согласных для категории męskoosobowy (oni / ci).'
-      : 'Правила прямого объекта и предлогов направления (kogo? co?).';
+      : type === 'biernik'
+      ? 'Правила прямого объекта и предлогов направления (kogo? co?).'
+      : 'Семантические правила выбора окончания -a / -u мужского рода и беглая e.';
 
   return (
     <div className="fixed inset-0 z-50 bg-zinc-50 dark:bg-zinc-950 overflow-y-auto flex flex-col animate-fadeIn">
@@ -631,6 +635,134 @@ export const FullscreenRules: React.FC<FullscreenRulesProps> = ({ type, onClose 
                 <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed font-normal">
                   <span className="font-semibold text-zinc-900 dark:text-zinc-100">na, przez, o, po:</span> Czekam na autobus, idę na pocztę, przechodzę przez ulicę, pytam o drogę.
                 </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 5. DOPELNIACZ (-A CZY -U) RULES */}
+        {type === 'dopelniacz' && (
+          <div className="flex flex-col gap-6">
+            <div className="space-y-6">
+              {/* e ruchome Alert Card */}
+              <div className="p-5 sm:p-6 rounded-r-xl border-l-2 border-amber-500/80 bg-amber-500/5 dark:bg-amber-500/10 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-400">
+                  <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                  <span>Важно: беглая гласная (e ruchome)!</span>
+                </div>
+                <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed font-normal">
+                  Буква <span className="font-mono font-bold text-amber-800 dark:text-amber-300">e</span> выпадает из корня перед добавлением окончания:
+                </p>
+                <div className="flex flex-wrap gap-x-4 gap-y-1.5 font-mono text-xs text-zinc-600 dark:text-zinc-300 pt-1">
+                  <span>kubek → <strong className="text-zinc-900 dark:text-zinc-100">kubka</strong></span>
+                  <span>•</span>
+                  <span>kawałek → <strong className="text-zinc-900 dark:text-zinc-100">kawałka</strong></span>
+                  <span>•</span>
+                  <span>plasterek → <strong className="text-zinc-900 dark:text-zinc-100">plasterka</strong></span>
+                  <span>•</span>
+                  <span>garnek → <strong className="text-zinc-900 dark:text-zinc-100">garnka</strong></span>
+                  <span>•</span>
+                  <span>cukier → <strong className="text-zinc-900 dark:text-zinc-100">cukru</strong></span>
+                </div>
+              </div>
+
+              {/* 2 Columns: -a vs -u */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {/* Column -a */}
+                <section className="p-5 sm:p-6 rounded-xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-4 shadow-xs">
+                  <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
+                    <div>
+                      <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                        Окончание -a
+                      </h3>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                        Конкретные, исчисляемые и штучные вещи
+                      </p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded text-xs font-mono font-bold border border-sky-500/30 bg-sky-500/10 text-sky-800 dark:text-sky-300">
+                      -a
+                    </span>
+                  </div>
+
+                  <div className="space-y-3 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300">
+                    <div>
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100">Инструменты и посуда:</div>
+                      <div className="text-zinc-500 dark:text-zinc-400 font-mono text-xs mt-0.5">noża, widelca, talerza, garnka, kubka, klucza</div>
+                    </div>
+                    <div>
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100">Фрукты, овощи, грибы:</div>
+                      <div className="text-zinc-500 dark:text-zinc-400 font-mono text-xs mt-0.5">banana, pomidora, ogórka, borowika</div>
+                    </div>
+                    <div>
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100">Названия месяцев:</div>
+                      <div className="text-zinc-500 dark:text-zinc-400 font-mono text-xs mt-0.5">od stycznia do grudnia, maja, października</div>
+                    </div>
+                    <div>
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100">Бренды и марки:</div>
+                      <div className="text-zinc-500 dark:text-zinc-400 font-mono text-xs mt-0.5">fiata, mercedesa, samsunga, forda</div>
+                    </div>
+                    <div>
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100">Валюты и единицы мер:</div>
+                      <div className="text-zinc-500 dark:text-zinc-400 font-mono text-xs mt-0.5">dolara, franka, metra, litra, kilograma</div>
+                    </div>
+                    <div>
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100">Суффиксы -ik / -nik / -ek:</div>
+                      <div className="text-zinc-500 dark:text-zinc-400 font-mono text-xs mt-0.5">stolika, słownika, czajnika, sernika</div>
+                    </div>
+                    <div>
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100">Танцы и спорт:</div>
+                      <div className="text-zinc-500 dark:text-zinc-400 font-mono text-xs mt-0.5">walca, poloneza, tenisa, pokera</div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Column -u */}
+                <section className="p-5 sm:p-6 rounded-xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-4 shadow-xs">
+                  <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
+                    <div>
+                      <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                        Окончание -u
+                      </h3>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                        Неисчисляемые массы, вещества, абстракции
+                      </p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded text-xs font-mono font-bold border border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
+                      -u
+                    </span>
+                  </div>
+
+                  <div className="space-y-3 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300">
+                    <div>
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100">Вещества, сыпучие и жидкости:</div>
+                      <div className="text-zinc-500 dark:text-zinc-400 font-mono text-xs mt-0.5">cukru, ryżu, soku, miodu, makaronu, barszczu</div>
+                    </div>
+                    <div>
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100">Абстрактные понятия и чувства:</div>
+                      <div className="text-zinc-500 dark:text-zinc-400 font-mono text-xs mt-0.5">czasu, strachu, spokoju, stresu, bólu</div>
+                    </div>
+                    <div>
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100">Дни недели:</div>
+                      <div className="text-zinc-500 dark:text-zinc-400 font-mono text-xs mt-0.5">od poniedziałku do piątku, wtorku</div>
+                    </div>
+                    <div>
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100">Транспорт:</div>
+                      <div className="text-zinc-500 dark:text-zinc-400 font-mono text-xs mt-0.5">samochodu, pociągu, autobusu, tramwaju</div>
+                    </div>
+                    <div>
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100">Здания и пространства:</div>
+                      <div className="text-zinc-500 dark:text-zinc-400 font-mono text-xs mt-0.5">domu, hotelu, lasu, sklepu, dworca</div>
+                    </div>
+                    <div>
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100">Заимствования и термины:</div>
+                      <div className="text-zinc-500 dark:text-zinc-400 font-mono text-xs mt-0.5">internetu, biznesu, marketingu, makijażu</div>
+                    </div>
+                    <div>
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100">Отглагольные слова:</div>
+                      <div className="text-zinc-500 dark:text-zinc-400 font-mono text-xs mt-0.5">długopisu, przepisu, napisu, zakazu</div>
+                    </div>
+                  </div>
+                </section>
               </div>
             </div>
           </div>

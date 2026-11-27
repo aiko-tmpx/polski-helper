@@ -123,7 +123,7 @@ Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero ga
 
 ## Active Epic: Grammar Expansion & Polish Cases Engine (Przypadki)
 
-Status: **In Implementation (Task 16 completed, moving to Task 17)**  
+Status: **In Implementation (Task 17 completed, moving to Task 18)**  
 Pedagogical Model: **Dual-tier (Tier 1: High-speed morphology micro-drills + Tier 2: Mega Mode context-sentence trainer)**  
 Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero gamification)**
 
@@ -149,7 +149,7 @@ Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero ga
   - UI: `BiernikModule.tsx` with category tabs and Linear-style `<kbd>` options.
   - Grammar Reference: Updated `FullscreenRules.tsx` with comprehensive summary table and pronoun grid.
 
-- [ ] **17. Dopełniacz: «-a czy -u?» Dual Mode Drill + e ruchome (Мужской род)**
+- [x] **17. Dopełniacz: «-a czy -u?» Dual Mode Drill + e ruchome (Мужской род)**
   - Database: Comprehensive masculine inanimate nouns with semantic categorization:
     - Ending `-a`: tools/utensils (*nóż, talerz, klucz*), fruits/vegetables/mushrooms (*pomidor, banan, ogórek*), months (*stycznia, maja*), brands (*fiata, samsunga*), dances/sports (*walca, tenisa*), currencies/units (*dolara, metra, litra*), suffixes `-ik / -nik / -ek`.
     - Ending `-u`: mass/liquids/substances (*cukru, ryżu, soku, miodu, makaronu*), abstract ideas (*czasu, strachu, spokoju*), days of the week (*poniedziałku*), transport (*samochodu, pociągu*), buildings/spaces (*domu, hotelu, lasu*), modern loanwords (*internetu, biznesu*), truncated verbs (*długopisu, przepisu*).
@@ -157,6 +157,7 @@ Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero ga
   - UX:
     - Learning mode: Contextual containers/measures (*plasterek pomidora*, *karton soku*, *kromka chleba*) + semantic category badge hint + full word buttons (`[1] pomidora` vs `[2] pomidoru`).
     - Blitz mode: High-speed binary toggle (`1` vs `2`) for rapid automation.
+  - Grammar Reference: Added Dopełniacz -a vs -u classification and e ruchome callout to `FullscreenRules.tsx`.
 
 - [ ] **18. Dopełniacz: Full Context Module (Все роды + Предлоги + Местоимения)**
   - Comprehensive coverage of remaining genders:
