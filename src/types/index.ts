@@ -22,6 +22,7 @@ export type ScreenState =
   | 'train-dopelniacz-phrases'
   | 'train-dopelniacz-pronouns'
   | 'train-negation'
+  | 'train-mega-mode'
   | 'rules-gender'
   | 'rules-plural'
   | 'rules-virile'
@@ -34,6 +35,26 @@ export type VirileSubMode = 'nouns' | 'adjectives' | 'phrases';
 export type BiernikSubMode = 'nouns' | 'adjectives' | 'phrases' | 'pronouns';
 export type DopelniaczSubMode = 'nouns' | 'adjectives' | 'phrases' | 'pronouns';
 export type NegationCategory = 'all' | 'żeński' | 'męski' | 'nijaki' | 'mnoga';
+
+export type PolishCase =
+  | 'biernik'
+  | 'dopelniacz'
+  | 'narzednik'
+  | 'miejscownik'
+  | 'celownik';
+
+export interface CaseSentenceItem {
+  id: string;
+  sentenceTemplate: string; // e.g. "Codziennie rano piję {slot}."
+  lemma: string;            // e.g. "czarna kawa"
+  targetCase: PolishCase;
+  targetCaseLabel: string;   // e.g. "Biernik (kogo? co?)"
+  correct: string;          // e.g. "czarną kawę"
+  translation: string;      // e.g. "Каждое утро я пью черный кофе."
+  triggerWord: string;      // e.g. "piję (прямой объект)"
+  triggerExplanation: string; // e.g. "Глагол piję требует прямого объекта в винительном падеже: czarna kawa → czarną kawę."
+  options: string[];        // 4 options with hotkeys 1..4
+}
 
 export interface NegationTransformationItem {
   id: string;

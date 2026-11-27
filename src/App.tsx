@@ -14,6 +14,7 @@ import { BiernikModule } from './components/BiernikModule';
 import { DopelniaczBlitzModule } from './components/DopelniaczBlitzModule';
 import { DopelniaczModule } from './components/DopelniaczModule';
 import { NegationModule } from './components/NegationModule';
+import { MegaModeModule } from './components/MegaModeModule';
 import { FullscreenRules } from './components/FullscreenRules';
 import { type Theme, getInitialTheme, applyTheme } from './utils/theme';
 
@@ -269,6 +270,13 @@ export const App: React.FC = () => {
           <NegationModule
             onBackToMenu={() => setCurrentScreen('menu')}
             onOpenRules={() => navigateTo('rules-dopelniacz')}
+          />
+        )}
+
+        {/* 6.7 Mega Mode: Context Sentence Trainer (Zdania w kontekście) */}
+        {currentScreen === 'train-mega-mode' && (
+          <MegaModeModule
+            onBackToMenu={() => setCurrentScreen('menu')}
           />
         )}
 

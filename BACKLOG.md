@@ -123,7 +123,7 @@ Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero ga
 
 ## Active Epic: Grammar Expansion & Polish Cases Engine (Przypadki)
 
-Status: **In Implementation (Task 19 completed, moving to Task 20)**  
+Status: **In Implementation (Task 20 completed, moving to Task 21)**  
 Pedagogical Model: **Dual-tier (Tier 1: High-speed morphology micro-drills + Tier 2: Mega Mode context-sentence trainer)**  
 Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero gamification)**
 
@@ -183,10 +183,11 @@ Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero ga
   - Instant trigger breakdown on submit (verb negated → accusative shifts to genitive).
   - UI in `NegationModule.tsx` with 5 category filter tabs, Linear-style `<kbd>` options, audio pronunciation, and instant grammar explanation.
 
-- [ ] **20. Universal Context-Sentence Trainer (Mega Mode: Zdania w kontekście)**
+- [x] **20. Universal Context-Sentence Trainer (Mega Mode: Zdania w kontekście)**
   - Unified sentence database schema (`CaseSentenceItem`) with sentence templates, `{slot}`, lemma `(nowa, praca)`, target case, trigger explanation, and 4 inflected distractor options.
-  - Case Selector bar with toggle chips: `[✓ Biernik] [✓ Dopełniacz] [ Narzędnik ] [ Miejscownik ] [ Celownik ]`.
+  - Case Selector bar with toggle chips: `[✓ Biernik] [✓ Dopełniacz] [✓ Narzędnik] [✓ Miejscownik] [✓ Celownik]`.
   - Sentence runner with hotkeys `1–4` and detailed post-answer trigger analysis (identifying the governing verb/preposition and explaining the exact case ending).
+  - UI in `MegaModeModule.tsx` with dynamic case filtering, audio pronunciation, inline slot rendering, Linear-style `<kbd>` options, and spacebar progression.
 
 - [ ] **21. Case Engine Expansion (Narzędnik, Miejscownik, Celownik)**
   - Modular addition of the remaining cases:
