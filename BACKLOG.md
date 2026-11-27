@@ -123,7 +123,7 @@ Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero ga
 
 ## Active Epic: Grammar Expansion & Polish Cases Engine (Przypadki)
 
-Status: **In Implementation (Task 18 completed, moving to Task 19)**  
+Status: **In Implementation (Task 19 completed, moving to Task 20)**  
 Pedagogical Model: **Dual-tier (Tier 1: High-speed morphology micro-drills + Tier 2: Mega Mode context-sentence trainer)**  
 Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero gamification)**
 
@@ -173,7 +173,7 @@ Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero ga
   - UI in `DopelniaczModule.tsx` with 4 dedicated tabs, Linear-style `<kbd>` options, prompt highlight with inline replacement, audio support, and responsive rules integration.
   - Grammar Reference: Added comprehensive all-genders matrix, pronoun grid with preposition mutation, and trigger breakdown to `FullscreenRules.tsx`.
 
-- [ ] **19. Transformation Trainer: Negacja (Biernik ➔ Dopełniacz)**
+- [x] **19. Transformation Trainer: Negacja (Biernik ➔ Dopełniacz)**
   - Core linguistic bridge: Transforming affirmative sentences into negative constructions.
   - Examples:
     - *Mam nowy samochód* → *Nie mam [ nowego samochodu ]*
@@ -181,6 +181,7 @@ Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero ga
     - *Znam tego lekarza* → *Nie znam [ tego lekarza ]*
     - *Jem słodkie ciastko* → *Nie jem [ słodkiego ciastka ]*
   - Instant trigger breakdown on submit (verb negated → accusative shifts to genitive).
+  - UI in `NegationModule.tsx` with 5 category filter tabs, Linear-style `<kbd>` options, audio pronunciation, and instant grammar explanation.
 
 - [ ] **20. Universal Context-Sentence Trainer (Mega Mode: Zdania w kontekście)**
   - Unified sentence database schema (`CaseSentenceItem`) with sentence templates, `{slot}`, lemma `(nowa, praca)`, target case, trigger explanation, and 4 inflected distractor options.

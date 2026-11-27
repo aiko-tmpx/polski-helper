@@ -21,16 +21,31 @@ export type ScreenState =
   | 'train-dopelniacz-adj'
   | 'train-dopelniacz-phrases'
   | 'train-dopelniacz-pronouns'
+  | 'train-negation'
   | 'rules-gender'
   | 'rules-plural'
   | 'rules-virile'
   | 'rules-biernik'
-  | 'rules-dopelniacz';
+  | 'rules-dopelniacz'
+  | 'rules-negation';
 
 export type PluralSubMode = 'nouns' | 'adjectives' | 'phrases';
 export type VirileSubMode = 'nouns' | 'adjectives' | 'phrases';
 export type BiernikSubMode = 'nouns' | 'adjectives' | 'phrases' | 'pronouns';
 export type DopelniaczSubMode = 'nouns' | 'adjectives' | 'phrases' | 'pronouns';
+export type NegationCategory = 'all' | 'żeński' | 'męski' | 'nijaki' | 'mnoga';
+
+export interface NegationTransformationItem {
+  id: string;
+  affirmativeSentence: string;
+  affirmativeObject: string;
+  negativeLeadIn: string;
+  negativeCorrect: string;
+  translation: string;
+  category: 'żeński' | 'męski' | 'nijaki' | 'mnoga';
+  ruleExplanation: string;
+  options: string[];
+}
 
 export interface DopelniaczItem {
   id: string;

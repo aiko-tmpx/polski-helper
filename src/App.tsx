@@ -13,6 +13,7 @@ import { VirileModule } from './components/VirileModule';
 import { BiernikModule } from './components/BiernikModule';
 import { DopelniaczBlitzModule } from './components/DopelniaczBlitzModule';
 import { DopelniaczModule } from './components/DopelniaczModule';
+import { NegationModule } from './components/NegationModule';
 import { FullscreenRules } from './components/FullscreenRules';
 import { type Theme, getInitialTheme, applyTheme } from './utils/theme';
 
@@ -258,6 +259,14 @@ export const App: React.FC = () => {
           <DopelniaczModule
             key="dop-pronouns"
             initialSubMode="pronouns"
+            onBackToMenu={() => setCurrentScreen('menu')}
+            onOpenRules={() => navigateTo('rules-dopelniacz')}
+          />
+        )}
+
+        {/* 6.6 Transformation Trainer: Negacja (Biernik ➔ Dopełniacz) */}
+        {currentScreen === 'train-negation' && (
+          <NegationModule
             onBackToMenu={() => setCurrentScreen('menu')}
             onOpenRules={() => navigateTo('rules-dopelniacz')}
           />
