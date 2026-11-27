@@ -10,6 +10,7 @@ import { SRSTrainer } from './components/SRSTrainer';
 import { GenderModule } from './components/GenderModule';
 import { PluralModule } from './components/PluralModule';
 import { VirileModule } from './components/VirileModule';
+import { BiernikModule } from './components/BiernikModule';
 import { FullscreenRules } from './components/FullscreenRules';
 import { type Theme, getInitialTheme, applyTheme } from './utils/theme';
 
@@ -178,6 +179,43 @@ export const App: React.FC = () => {
           />
         )}
 
+        {/* 6.3 Biernik Training */}
+        {(currentScreen === 'train-biernik' || currentScreen === 'train-biernik-nouns') && (
+          <BiernikModule
+            key="biernik-nouns"
+            initialSubMode="nouns"
+            onBackToMenu={() => setCurrentScreen('menu')}
+            onOpenRules={() => navigateTo('rules-biernik')}
+          />
+        )}
+
+        {currentScreen === 'train-biernik-adj' && (
+          <BiernikModule
+            key="biernik-adj"
+            initialSubMode="adjectives"
+            onBackToMenu={() => setCurrentScreen('menu')}
+            onOpenRules={() => navigateTo('rules-biernik')}
+          />
+        )}
+
+        {currentScreen === 'train-biernik-phrases' && (
+          <BiernikModule
+            key="biernik-phrases"
+            initialSubMode="phrases"
+            onBackToMenu={() => setCurrentScreen('menu')}
+            onOpenRules={() => navigateTo('rules-biernik')}
+          />
+        )}
+
+        {currentScreen === 'train-biernik-pronouns' && (
+          <BiernikModule
+            key="biernik-pronouns"
+            initialSubMode="pronouns"
+            onBackToMenu={() => setCurrentScreen('menu')}
+            onOpenRules={() => navigateTo('rules-biernik')}
+          />
+        )}
+
         {/* 7. Fullscreen Rules: Gender */}
         {currentScreen === 'rules-gender' && (
           <FullscreenRules
@@ -198,6 +236,14 @@ export const App: React.FC = () => {
         {currentScreen === 'rules-virile' && (
           <FullscreenRules
             type="virile"
+            onClose={handleCloseRules}
+          />
+        )}
+
+        {/* 10. Fullscreen Rules: Biernik */}
+        {currentScreen === 'rules-biernik' && (
+          <FullscreenRules
+            type="biernik"
             onClose={handleCloseRules}
           />
         )}

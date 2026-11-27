@@ -10,12 +10,30 @@ export type ScreenState =
   | 'train-virile-nouns'
   | 'train-virile-adj'
   | 'train-virile-phrases'
+  | 'train-biernik'
+  | 'train-biernik-nouns'
+  | 'train-biernik-adj'
+  | 'train-biernik-phrases'
+  | 'train-biernik-pronouns'
   | 'rules-gender'
   | 'rules-plural'
-  | 'rules-virile';
+  | 'rules-virile'
+  | 'rules-biernik';
 
 export type PluralSubMode = 'nouns' | 'adjectives' | 'phrases';
 export type VirileSubMode = 'nouns' | 'adjectives' | 'phrases';
+export type BiernikSubMode = 'nouns' | 'adjectives' | 'phrases' | 'pronouns';
+
+export interface BiernikItem {
+  id: string;
+  leadIn: string; // e.g. "Kupuję", "Piję", "Widzę", "Czekam na"
+  baseText: string; // e.g. "kawa", "czarna", "nowy samochód", "ona"
+  correct: string; // e.g. "kawę", "czarną", "nowy samochód", "ją"
+  translation: string;
+  genderOrCategory: 'żeński' | 'męski_nieożywiony' | 'męski_ożywiony' | 'nijaki' | 'zaimek';
+  ruleExplanation: string;
+  options: string[]; // 4 options
+}
 
 export type RulesMode = 'short' | 'long';
 

@@ -15,7 +15,7 @@ import {
 import { ArrowLeft, AlertCircle } from 'lucide-react';
 
 interface FullscreenRulesProps {
-  type: 'gender' | 'plural' | 'virile';
+  type: 'gender' | 'plural' | 'virile' | 'biernik';
   onClose: () => void;
 }
 
@@ -27,14 +27,18 @@ export const FullscreenRules: React.FC<FullscreenRulesProps> = ({ type, onClose 
       ? 'Род в единственном числе'
       : type === 'plural'
       ? 'Множественное: вещи и женщины'
-      : 'Множественное: мужчины (oni)';
+      : type === 'virile'
+      ? 'Множественное: мужчины (oni)'
+      : 'Винительный падеж (Biernik — kogo? co?)';
 
   const subtitle =
     type === 'gender'
       ? 'Определение рода существительных: ten, ta, to.'
       : type === 'plural'
       ? 'Правила окончаний для категории niemęskoosobowy (one / te).'
-      : 'Окончания и чередования согласных для категории męskoosobowy (oni / ci).';
+      : type === 'virile'
+      ? 'Окончания и чередования согласных для категории męskoosobowy (oni / ci).'
+      : 'Правила прямого объекта и предлогов направления (kogo? co?).';
 
   return (
     <div className="fixed inset-0 z-50 bg-zinc-50 dark:bg-zinc-950 overflow-y-auto flex flex-col animate-fadeIn">
@@ -490,6 +494,145 @@ export const FullscreenRules: React.FC<FullscreenRulesProps> = ({ type, onClose 
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {/* 4. BIERNIK RULES */}
+        {type === 'biernik' && (
+          <div className="flex flex-col gap-6">
+            <div className="space-y-6">
+              {/* Summary Matrix Card */}
+              <section className="p-6 sm:p-7 rounded-xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-5 shadow-xs">
+                <div className="border-b border-zinc-100 dark:border-zinc-800 pb-3.5">
+                  <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                    Сводная таблица окончаний (Biernik — kogo? co?)
+                  </h2>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                    Прямой объект после переходных глаголов (mam, widzę, lubię, kupuję, czytam):
+                  </p>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs sm:text-sm">
+                    <thead>
+                      <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
+                        <th className="py-2.5 pr-4 font-semibold">Род</th>
+                        <th className="py-2.5 px-4 font-semibold">Существительное</th>
+                        <th className="py-2.5 px-4 font-semibold">Прилагательное</th>
+                        <th className="py-2.5 pl-4 font-semibold">Пример</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80 font-mono">
+                      <tr>
+                        <td className="py-3 pr-4 font-sans font-semibold text-zinc-900 dark:text-zinc-100">
+                          Женский род
+                        </td>
+                        <td className="py-3 px-4 text-rose-600 dark:text-rose-400 font-bold">-ę</td>
+                        <td className="py-3 px-4 text-rose-600 dark:text-rose-400 font-bold">-ą</td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-300">
+                          piję <span className="text-zinc-900 dark:text-zinc-100 font-bold">czarną kawę</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 pr-4 font-sans font-semibold text-zinc-900 dark:text-zinc-100">
+                          Мужской одушевленный
+                        </td>
+                        <td className="py-3 px-4 text-sky-600 dark:text-sky-400 font-bold">-a</td>
+                        <td className="py-3 px-4 text-sky-600 dark:text-sky-400 font-bold">-ego / -iego</td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-300">
+                          mam <span className="text-zinc-900 dark:text-zinc-100 font-bold">dobrego psa / brata</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 pr-4 font-sans font-semibold text-zinc-900 dark:text-zinc-100">
+                          Мужской на -a (kolega)
+                        </td>
+                        <td className="py-3 px-4 text-rose-600 dark:text-rose-400 font-bold">-ę</td>
+                        <td className="py-3 px-4 text-sky-600 dark:text-sky-400 font-bold">-ego / -iego</td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-300">
+                          znam <span className="text-zinc-900 dark:text-zinc-100 font-bold">polskiego kolegę</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 pr-4 font-sans font-semibold text-zinc-900 dark:text-zinc-100">
+                          Мужской неодушевленный
+                        </td>
+                        <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-bold">= Mianownik (—)</td>
+                        <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-bold">= Mianownik (-y/-i)</td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-300">
+                          kupuję <span className="text-zinc-900 dark:text-zinc-100 font-bold">nowy telefon / chleb</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 pr-4 font-sans font-semibold text-zinc-900 dark:text-zinc-100">
+                          Средний род
+                        </td>
+                        <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-bold">= Mianownik (-o/-e)</td>
+                        <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-bold">= Mianownik (-e)</td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-300">
+                          otwieram <span className="text-zinc-900 dark:text-zinc-100 font-bold">nowe okno / auto</span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              {/* Pronouns Card */}
+              <section className="p-6 sm:p-7 rounded-xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-4 shadow-xs">
+                <div className="border-b border-zinc-100 dark:border-zinc-800 pb-3">
+                  <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                    Личные местоимения в винительном падеже
+                  </h3>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80">
+                    <div className="text-zinc-400">ja → mnie</div>
+                    <div className="text-zinc-900 dark:text-zinc-100 font-semibold mt-1">Znasz mnie?</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80">
+                    <div className="text-zinc-400">ty → cię / ciebie</div>
+                    <div className="text-zinc-900 dark:text-zinc-100 font-semibold mt-1">Kocham cię</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80">
+                    <div className="text-zinc-400">on → go / jego / niego</div>
+                    <div className="text-zinc-900 dark:text-zinc-100 font-semibold mt-1">Widzę go</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80">
+                    <div className="text-zinc-400">ona → ją / nią</div>
+                    <div className="text-zinc-900 dark:text-zinc-100 font-semibold mt-1">Lubię ją</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80">
+                    <div className="text-zinc-400">my → nas</div>
+                    <div className="text-zinc-900 dark:text-zinc-100 font-semibold mt-1">Słyszysz nas?</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80">
+                    <div className="text-zinc-400">wy → was</div>
+                    <div className="text-zinc-900 dark:text-zinc-100 font-semibold mt-1">Pamiętam was</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80">
+                    <div className="text-zinc-400">oni → ich / nich</div>
+                    <div className="text-zinc-900 dark:text-zinc-100 font-semibold mt-1">Znam ich</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80">
+                    <div className="text-zinc-400">one → je / nie</div>
+                    <div className="text-zinc-900 dark:text-zinc-100 font-semibold mt-1">Lubię je</div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Prepositions Card */}
+              <div className="p-5 sm:p-6 rounded-r-xl border-l-2 border-emerald-500/80 bg-emerald-500/5 dark:bg-emerald-500/10 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
+                  <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                  <span>Предлоги винительного падежа (направление и цель)</span>
+                </div>
+                <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed font-normal">
+                  <span className="font-semibold text-zinc-900 dark:text-zinc-100">na, przez, o, po:</span> Czekam na autobus, idę na pocztę, przechodzę przez ulicę, pytam o drogę.
+                </p>
+              </div>
+            </div>
           </div>
         )}
 

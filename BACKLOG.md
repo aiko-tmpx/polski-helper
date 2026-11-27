@@ -123,7 +123,7 @@ Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero ga
 
 ## Active Epic: Grammar Expansion & Polish Cases Engine (Przypadki)
 
-Status: **In Implementation (Task 15 completed, moving to Task 16)**  
+Status: **In Implementation (Task 16 completed, moving to Task 17)**  
 Pedagogical Model: **Dual-tier (Tier 1: High-speed morphology micro-drills + Tier 2: Mega Mode context-sentence trainer)**  
 Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero gamification)**
 
@@ -138,7 +138,7 @@ Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero ga
     - Hotkey navigation (`1`, `2`, `3`, `4`) and rule feedback on consonant alternations.
   - Grammar Reference: Update `FullscreenRules.tsx` with masculine-personal adjective declension table.
 
-- [ ] **16. Biernik Module (Винительный падеж — Kogo? Co?)**
+- [x] **16. Biernik Module (Винительный падеж — Kogo? Co?)**
   - Database: Direct object vocabulary across genders with transitive verbs (*mam, widzę, kupuję, lubię, czytam, piję*) and directional prepositions (*na, przez, o, po*).
   - Rules covered:
     - Feminine: adjective `-ą`, noun `-ę` (*nową książkę, czarną kawę*), consonant stems unchanged (*noc*).
@@ -147,6 +147,7 @@ Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero ga
     - Masculine ending in `-a`: inflects like feminine (*kolegę, artystę*).
     - Personal pronouns in Biernik (*mnie, cię/ciebie, go/jego, ją, nas, was, ich/je*).
   - UI: `BiernikModule.tsx` with category tabs and Linear-style `<kbd>` options.
+  - Grammar Reference: Updated `FullscreenRules.tsx` with comprehensive summary table and pronoun grid.
 
 - [ ] **17. Dopełniacz: «-a czy -u?» Dual Mode Drill + e ruchome (Мужской род)**
   - Database: Comprehensive masculine inanimate nouns with semantic categorization:
