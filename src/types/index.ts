@@ -16,6 +16,11 @@ export type ScreenState =
   | 'train-biernik-phrases'
   | 'train-biernik-pronouns'
   | 'train-dopelniacz-blitz'
+  | 'train-dopelniacz'
+  | 'train-dopelniacz-nouns'
+  | 'train-dopelniacz-adj'
+  | 'train-dopelniacz-phrases'
+  | 'train-dopelniacz-pronouns'
   | 'rules-gender'
   | 'rules-plural'
   | 'rules-virile'
@@ -25,6 +30,19 @@ export type ScreenState =
 export type PluralSubMode = 'nouns' | 'adjectives' | 'phrases';
 export type VirileSubMode = 'nouns' | 'adjectives' | 'phrases';
 export type BiernikSubMode = 'nouns' | 'adjectives' | 'phrases' | 'pronouns';
+export type DopelniaczSubMode = 'nouns' | 'adjectives' | 'phrases' | 'pronouns';
+
+export interface DopelniaczItem {
+  id: string;
+  leadIn: string;
+  baseText: string;
+  correct: string;
+  translation: string;
+  genderOrCategory: 'żeński' | 'męski' | 'nijaki' | 'zaimek';
+  triggerType: 'brak' | 'ilosc' | 'przyimek' | 'czasownik' | 'zaimek';
+  ruleExplanation: string;
+  options: string[];
+}
 
 export interface DopełniaczNounBlitzItem {
   id: string;

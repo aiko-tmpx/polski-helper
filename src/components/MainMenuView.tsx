@@ -407,15 +407,15 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
         </div>
       </section>
 
-      {/* Module 5: Dopełniacz -a czy -u? */}
+      {/* Module 5: Dopełniacz */}
       <section className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xs overflow-hidden transition-colors">
         <div className="flex items-center justify-between gap-3 p-5 sm:p-6 pb-4">
           <div>
             <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-              Родительный: -a czy -u?
+              Родительный: Dopełniacz
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Семантический выбор для мужского рода и беглая e
+              kogo? czego? (отрицание, отсутствие, мера, предлоги)
             </p>
           </div>
 
@@ -436,10 +436,82 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
           >
             <div>
               <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Дрилл: -a czy -u
+                Дрилл: -a czy -u (мужской род)
               </div>
               <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
                 plasterek pomidora, karton soku, kubka (+ e ruchome)
+              </div>
+            </div>
+            <ChevronRight
+              className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
+              strokeWidth={1.75}
+            />
+          </button>
+
+          <button
+            onClick={() => onNavigate('train-dopelniacz-nouns')}
+            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+          >
+            <div>
+              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+                Существительные (все роды)
+              </div>
+              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
+                kawy, babci, okna, sera, pomidora
+              </div>
+            </div>
+            <ChevronRight
+              className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
+              strokeWidth={1.75}
+            />
+          </button>
+
+          <button
+            onClick={() => onNavigate('train-dopelniacz-adj')}
+            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+          >
+            <div>
+              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+                Прилагательные
+              </div>
+              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
+                dobrej, nowej, zimnego, smacznego
+              </div>
+            </div>
+            <ChevronRight
+              className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
+              strokeWidth={1.75}
+            />
+          </button>
+
+          <button
+            onClick={() => onNavigate('train-dopelniacz-phrases')}
+            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+          >
+            <div>
+              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+                Фразы и контекст
+              </div>
+              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
+                nie ma mleka, szklanka wody, do domu, bez cukru
+              </div>
+            </div>
+            <ChevronRight
+              className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
+              strokeWidth={1.75}
+            />
+          </button>
+
+          <button
+            onClick={() => onNavigate('train-dopelniacz-pronouns')}
+            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+          >
+            <div>
+              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+                Местоимения
+              </div>
+              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
+                mnie, cię, go/niego, jej/niej, nas, ich/nich
               </div>
             </div>
             <ChevronRight

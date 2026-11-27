@@ -123,7 +123,7 @@ Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero ga
 
 ## Active Epic: Grammar Expansion & Polish Cases Engine (Przypadki)
 
-Status: **In Implementation (Task 17 completed, moving to Task 18)**  
+Status: **In Implementation (Task 18 completed, moving to Task 19)**  
 Pedagogical Model: **Dual-tier (Tier 1: High-speed morphology micro-drills + Tier 2: Mega Mode context-sentence trainer)**  
 Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero gamification)**
 
@@ -159,7 +159,7 @@ Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero ga
     - Blitz mode: High-speed binary toggle (`1` vs `2`) for rapid automation.
   - Grammar Reference: Added Dopełniacz -a vs -u classification and e ruchome callout to `FullscreenRules.tsx`.
 
-- [ ] **18. Dopełniacz: Full Context Module (Все роды + Предлоги + Местоимения)**
+- [x] **18. Dopełniacz: Full Context Module (Все роды + Предлоги + Местоимения)**
   - Comprehensive coverage of remaining genders:
     - Feminine: hard/hardened stems → `-y` (*kawy, herbaty, ulicy*); soft stems, `-l`, `-k, -g` → `-i` (*babci, kuchni, mąki*); foreign `-ia` → `-ii` (*Hiszpanii*).
     - Neuter: always `-a` (*okna, mleka, jabłka*).
@@ -170,6 +170,8 @@ Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero ga
     - Prepositions: *do, od, dla, bez, z, u, obok, koło, podczas, oprócz*.
     - Verbs of governance: *szukać, bać się, potrzebować, uczyć się*.
     - Personal pronouns in Dopełniacz (*mnie, cię/ciebie, go/jego/niego, jej/niej, nas, was, ich/nich*).
+  - UI in `DopelniaczModule.tsx` with 4 dedicated tabs, Linear-style `<kbd>` options, prompt highlight with inline replacement, audio support, and responsive rules integration.
+  - Grammar Reference: Added comprehensive all-genders matrix, pronoun grid with preposition mutation, and trigger breakdown to `FullscreenRules.tsx`.
 
 - [ ] **19. Transformation Trainer: Negacja (Biernik ➔ Dopełniacz)**
   - Core linguistic bridge: Transforming affirmative sentences into negative constructions.

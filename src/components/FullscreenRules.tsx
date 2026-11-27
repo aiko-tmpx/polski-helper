@@ -31,7 +31,7 @@ export const FullscreenRules: React.FC<FullscreenRulesProps> = ({ type, onClose 
       ? 'Множественное: мужчины (oni)'
       : type === 'biernik'
       ? 'Винительный падеж (Biernik — kogo? co?)'
-      : 'Родительный падеж (Dopełniacz: -a czy -u?)';
+      : 'Родительный падеж (Dopełniacz — kogo? czego?)';
 
   const subtitle =
     type === 'gender'
@@ -42,7 +42,7 @@ export const FullscreenRules: React.FC<FullscreenRulesProps> = ({ type, onClose 
       ? 'Окончания и чередования согласных для категории męskoosobowy (oni / ci).'
       : type === 'biernik'
       ? 'Правила прямого объекта и предлогов направления (kogo? co?).'
-      : 'Семантические правила выбора окончания -a / -u мужского рода и беглая e.';
+      : 'Окончания всех родов, прилагательные, местоимения, выбор -a/-u и контексты употребления.';
 
   return (
     <div className="fixed inset-0 z-50 bg-zinc-50 dark:bg-zinc-950 overflow-y-auto flex flex-col animate-fadeIn">
@@ -640,10 +640,189 @@ export const FullscreenRules: React.FC<FullscreenRulesProps> = ({ type, onClose 
           </div>
         )}
 
-        {/* 5. DOPELNIACZ (-A CZY -U) RULES */}
+        {/* 5. DOPELNIACZ RULES */}
         {type === 'dopelniacz' && (
           <div className="flex flex-col gap-6">
             <div className="space-y-6">
+              {/* Summary Matrix Card: All Genders */}
+              <section className="p-6 sm:p-7 rounded-xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-5 shadow-xs">
+                <div className="border-b border-zinc-100 dark:border-zinc-800 pb-3.5">
+                  <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                    Окончания существительных и прилагательных (kogo? czego?)
+                  </h2>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                    Сводная таблица окончаний родительного падежа для всех родов:
+                  </p>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="border-b border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 font-mono">
+                        <th className="py-2.5 pr-4 font-medium">Род</th>
+                        <th className="py-2.5 px-4 font-medium">Прилагательное</th>
+                        <th className="py-2.5 px-4 font-medium">Существительное</th>
+                        <th className="py-2.5 pl-4 font-medium">Примеры</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80 font-mono">
+                      <tr>
+                        <td className="py-3 pr-4 font-sans font-medium text-zinc-900 dark:text-zinc-100">
+                          Женский (-a / согл.)
+                        </td>
+                        <td className="py-3 px-4 text-rose-600 dark:text-rose-400 font-bold">
+                          -ej <span className="text-zinc-400 font-normal">(-iej)</span>
+                        </td>
+                        <td className="py-3 px-4 text-sky-600 dark:text-sky-400 font-bold">
+                          -y <span className="text-zinc-400 font-normal">(тв./отверд.)</span> / -i <span className="text-zinc-400 font-normal">(мягк., -k, -g)</span>
+                        </td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-400">
+                          dobrej kawy, nowej ulicy, białej mąki, miłej babci
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 pr-4 font-sans font-medium text-zinc-900 dark:text-zinc-100">
+                          Мужской одушевленный
+                        </td>
+                        <td className="py-3 px-4 text-rose-600 dark:text-rose-400 font-bold">
+                          -ego <span className="text-zinc-400 font-normal">(-iego)</span>
+                        </td>
+                        <td className="py-3 px-4 text-sky-600 dark:text-sky-400 font-bold">
+                          -a
+                        </td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-400">
+                          dobrego psa, młodego studenta, kuzyna
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 pr-4 font-sans font-medium text-zinc-900 dark:text-zinc-100">
+                          Мужской неодушевленный
+                        </td>
+                        <td className="py-3 px-4 text-rose-600 dark:text-rose-400 font-bold">
+                          -ego <span className="text-zinc-400 font-normal">(-iego)</span>
+                        </td>
+                        <td className="py-3 px-4 text-sky-600 dark:text-sky-400 font-bold">
+                          -a <span className="text-zinc-400 font-normal">(конкр./штучные)</span> / -u <span className="text-zinc-400 font-normal">(вещества/абстр.)</span>
+                        </td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-400">
+                          nowego telefonu, talerza vs soku, chleba vs ryżu
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 pr-4 font-sans font-medium text-zinc-900 dark:text-zinc-100">
+                          Средний род (-o, -e, -ę)
+                        </td>
+                        <td className="py-3 px-4 text-rose-600 dark:text-rose-400 font-bold">
+                          -ego <span className="text-zinc-400 font-normal">(-iego)</span>
+                        </td>
+                        <td className="py-3 px-4 text-sky-600 dark:text-sky-400 font-bold">
+                          -a
+                        </td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-400">
+                          nowego okna, zimnego mleka, słodkiego ciasta
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              {/* Usage Triggers: Kiedy używamy Dopełniacza? */}
+              <section className="p-6 sm:p-7 rounded-xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-4 shadow-xs">
+                <div className="border-b border-zinc-100 dark:border-zinc-800 pb-3.5">
+                  <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                    Когда используется родительный падеж (Dopełniacz)?
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+                  <div className="p-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80 space-y-1.5">
+                    <div className="font-sans font-semibold text-zinc-900 dark:text-zinc-100">1. Отсутствие (Brak):</div>
+                    <div className="text-zinc-600 dark:text-zinc-400">
+                      Nie ma <span className="text-zinc-900 dark:text-zinc-100 font-semibold">chleba, wody, mleka, czasu</span>.
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80 space-y-1.5">
+                    <div className="font-sans font-semibold text-zinc-900 dark:text-zinc-100">2. Отрицание винительного:</div>
+                    <div className="text-zinc-600 dark:text-zinc-400">
+                      Mam telefon → Nie mam <span className="text-zinc-900 dark:text-zinc-100 font-semibold">telefonu</span>. Piję kawę → Nie piję <span className="text-zinc-900 dark:text-zinc-100 font-semibold">kawy</span>.
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80 space-y-1.5">
+                    <div className="font-sans font-semibold text-zinc-900 dark:text-zinc-100">3. Количество и мера:</div>
+                    <div className="text-zinc-600 dark:text-zinc-400">
+                      Kilo <span className="text-zinc-900 dark:text-zinc-100 font-semibold">cukru</span>, szklanka <span className="text-zinc-900 dark:text-zinc-100 font-semibold">wody</span>, plasterek <span className="text-zinc-900 dark:text-zinc-100 font-semibold">sera</span>, mało <span className="text-zinc-900 dark:text-zinc-100 font-semibold">czasu</span>.
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80 space-y-1.5">
+                    <div className="font-sans font-semibold text-zinc-900 dark:text-zinc-100">4. Принадлежность (Чей? Чья?):</div>
+                    <div className="text-zinc-600 dark:text-zinc-400">
+                      Auto <span className="text-zinc-900 dark:text-zinc-100 font-semibold">ojca</span>, telefon <span className="text-zinc-900 dark:text-zinc-100 font-semibold">Anny</span>, pokój <span className="text-zinc-900 dark:text-zinc-100 font-semibold">brata</span>.
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80 space-y-1.5">
+                    <div className="font-sans font-semibold text-zinc-900 dark:text-zinc-100">5. Предлоги родительного падежа:</div>
+                    <div className="text-zinc-600 dark:text-zinc-400">
+                      <span className="text-zinc-900 dark:text-zinc-100 font-semibold">do, od, dla, z, bez, u, obok, koło, podczas, oprócz</span>: idę do domu, kawa bez cukru.
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80 space-y-1.5">
+                    <div className="font-sans font-semibold text-zinc-900 dark:text-zinc-100">6. Глаголы управления:</div>
+                    <div className="text-zinc-600 dark:text-zinc-400">
+                      <span className="text-zinc-900 dark:text-zinc-100 font-semibold">szukać, bać się, potrzebować, uczyć się, życzyć</span>: szukam pracy, boję się psa.
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Personal Pronouns Grid */}
+              <section className="p-6 sm:p-7 rounded-xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-4 shadow-xs">
+                <div className="border-b border-zinc-100 dark:border-zinc-800 pb-3.5">
+                  <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                    Личные местоимения в Dopełniacz
+                  </h2>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                    После предлогов местоимения он/она/оно/они принимают начальную <span className="font-mono font-bold text-rose-600 dark:text-rose-400">n-</span>:
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80">
+                    <div className="text-zinc-400">ja → mnie</div>
+                    <div className="text-zinc-900 dark:text-zinc-100 font-semibold mt-1">Nie ma mnie / dla mnie</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80">
+                    <div className="text-zinc-400">ty → cię / ciebie</div>
+                    <div className="text-zinc-900 dark:text-zinc-100 font-semibold mt-1">Szukam cię / dla ciebie</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80">
+                    <div className="text-zinc-400">on → go / jego / niego</div>
+                    <div className="text-zinc-900 dark:text-zinc-100 font-semibold mt-1">Nie ma go / do niego</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80">
+                    <div className="text-zinc-400">ona → jej / niej</div>
+                    <div className="text-zinc-900 dark:text-zinc-100 font-semibold mt-1">Boję się jej / dla niej</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80">
+                    <div className="text-zinc-400">my → nas</div>
+                    <div className="text-zinc-900 dark:text-zinc-100 font-semibold mt-1">Nie ma nas / obok nas</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80">
+                    <div className="text-zinc-400">wy → was</div>
+                    <div className="text-zinc-900 dark:text-zinc-100 font-semibold mt-1">Szukam was / dla was</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80">
+                    <div className="text-zinc-400">oni / one → ich / nich</div>
+                    <div className="text-zinc-900 dark:text-zinc-100 font-semibold mt-1">Nie ma ich / do nich</div>
+                  </div>
+                </div>
+              </section>
+
               {/* e ruchome Alert Card */}
               <div className="p-5 sm:p-6 rounded-r-xl border-l-2 border-amber-500/80 bg-amber-500/5 dark:bg-amber-500/10 space-y-2">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-400">
@@ -679,7 +858,7 @@ export const FullscreenRules: React.FC<FullscreenRulesProps> = ({ type, onClose 
                         Конкретные, исчисляемые и штучные вещи
                       </p>
                     </div>
-                    <span className="px-2.5 py-1 rounded text-xs font-mono font-bold border border-sky-500/30 bg-sky-500/10 text-sky-800 dark:text-sky-300">
+                    <span className="px-2.5 py-1 rounded text-xs font-mono font-bold border border-sky-500/30 bg-sky-500/10 text-sky-800 dark:text-sky-300 whitespace-nowrap shrink-0">
                       -a
                     </span>
                   </div>
@@ -727,7 +906,7 @@ export const FullscreenRules: React.FC<FullscreenRulesProps> = ({ type, onClose 
                         Неисчисляемые массы, вещества, абстракции
                       </p>
                     </div>
-                    <span className="px-2.5 py-1 rounded text-xs font-mono font-bold border border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
+                    <span className="px-2.5 py-1 rounded text-xs font-mono font-bold border border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 whitespace-nowrap shrink-0">
                       -u
                     </span>
                   </div>

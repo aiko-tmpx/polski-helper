@@ -12,6 +12,7 @@ import { PluralModule } from './components/PluralModule';
 import { VirileModule } from './components/VirileModule';
 import { BiernikModule } from './components/BiernikModule';
 import { DopelniaczBlitzModule } from './components/DopelniaczBlitzModule';
+import { DopelniaczModule } from './components/DopelniaczModule';
 import { FullscreenRules } from './components/FullscreenRules';
 import { type Theme, getInitialTheme, applyTheme } from './utils/theme';
 
@@ -220,6 +221,43 @@ export const App: React.FC = () => {
         {/* 6.4 Dopełniacz Blitz Training */}
         {currentScreen === 'train-dopelniacz-blitz' && (
           <DopelniaczBlitzModule
+            onBackToMenu={() => setCurrentScreen('menu')}
+            onOpenRules={() => navigateTo('rules-dopelniacz')}
+          />
+        )}
+
+        {/* 6.5 Dopełniacz Full Context Training */}
+        {(currentScreen === 'train-dopelniacz' || currentScreen === 'train-dopelniacz-nouns') && (
+          <DopelniaczModule
+            key="dop-nouns"
+            initialSubMode="nouns"
+            onBackToMenu={() => setCurrentScreen('menu')}
+            onOpenRules={() => navigateTo('rules-dopelniacz')}
+          />
+        )}
+
+        {currentScreen === 'train-dopelniacz-adj' && (
+          <DopelniaczModule
+            key="dop-adj"
+            initialSubMode="adjectives"
+            onBackToMenu={() => setCurrentScreen('menu')}
+            onOpenRules={() => navigateTo('rules-dopelniacz')}
+          />
+        )}
+
+        {currentScreen === 'train-dopelniacz-phrases' && (
+          <DopelniaczModule
+            key="dop-phrases"
+            initialSubMode="phrases"
+            onBackToMenu={() => setCurrentScreen('menu')}
+            onOpenRules={() => navigateTo('rules-dopelniacz')}
+          />
+        )}
+
+        {currentScreen === 'train-dopelniacz-pronouns' && (
+          <DopelniaczModule
+            key="dop-pronouns"
+            initialSubMode="pronouns"
             onBackToMenu={() => setCurrentScreen('menu')}
             onOpenRules={() => navigateTo('rules-dopelniacz')}
           />

@@ -119,9 +119,12 @@ export const BiernikModule: React.FC<BiernikModuleProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isAnswered, currentItem.options, handleNext, handleSelectOption]);
 
-  const fullSpokenText = isAnswered
-    ? `${currentItem.leadIn} ${currentItem.correct}`
-    : `${currentItem.leadIn} ${currentItem.baseText}`;
+  const placeholder = `[ ${currentItem.baseText} ]`;
+  const hasInlinePlaceholder = currentItem.leadIn.includes(placeholder);
+
+  const fullSpokenText = hasInlinePlaceholder
+    ? currentItem.leadIn.replace(placeholder, isAnswered ? currentItem.correct : currentItem.baseText)
+    : `${currentItem.leadIn} ${isAnswered ? currentItem.correct : currentItem.baseText}`;
 
   return (
     <div className="w-full max-w-xl mx-auto px-4 py-6 flex flex-col gap-6 animate-fadeIn">
@@ -179,10 +182,22 @@ export const BiernikModule: React.FC<BiernikModuleProps> = ({
           {/* Prompt + Audio */}
           <div className="flex items-center justify-center gap-2.5 mb-2">
             <h1 className="text-2xl sm:text-3xl font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight">
-              <span>{currentItem.leadIn} </span>
-              <span className="text-rose-600 dark:text-rose-400 border-b-2 border-rose-500/50 pb-0.5">
-                {isAnswered ? currentItem.correct : `[ ${currentItem.baseText} ]`}
-              </span>
+              {hasInlinePlaceholder ? (
+                <>
+                  <span>{currentItem.leadIn.split(placeholder)[0]}</span>
+                  <span className="text-rose-600 dark:text-rose-400 border-b-2 border-rose-500/50 pb-0.5 mx-1">
+                    {isAnswered ? currentItem.correct : placeholder}
+                  </span>
+                  <span>{currentItem.leadIn.split(placeholder)[1]}</span>
+                </>
+              ) : (
+                <>
+                  <span>{currentItem.leadIn} </span>
+                  <span className="text-rose-600 dark:text-rose-400 border-b-2 border-rose-500/50 pb-0.5">
+                    {isAnswered ? currentItem.correct : placeholder}
+                  </span>
+                </>
+              )}
             </h1>
             <button
               onClick={(e) => {
@@ -217,21 +232,41 @@ export const BiernikModule: React.FC<BiernikModuleProps> = ({
                   <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" strokeWidth={1.75} />
                 )}
                 <span>
-                  {currentItem.leadIn} <span className="font-semibold">{currentItem.correct}</span>
+                  {hasInlinePlaceholder ? (
+                    currentItem.leadIn.split(placeholder).map((part, idx, arr) => (
+                      <span key={idx}>
+                        {part}
+                        {idx < arr.length - 1 && <span className="font-semibold">{currentItem.correct}</span>}
+                      </span>
+                    ))
+                  ) : (
+                    <>
+                      {currentItem.leadIn} <span className="font-semibold">{currentItem.correct}</span>
+                    </>
+                  )}
                 </span>
               </div>
 
-              {!isCorrect && (
-                <div className="w-full text-left p-3.5 rounded-r-lg border-l-2 border-rose-500/70 bg-rose-500/5 dark:bg-rose-500/10 space-y-1 mt-1 text-xs sm:text-sm">
-                  <div className="flex items-center gap-1.5 font-medium text-rose-700 dark:text-rose-300">
-                    <Info className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                    <span>Правило винительного падежа:</span>
-                  </div>
-                  <p className="text-zinc-700 dark:text-zinc-300 leading-relaxed font-normal">
-                    {currentItem.ruleExplanation}
-                  </p>
+              {/* Grammar Explanation Box (on both correct and incorrect) */}
+              <div
+                className={`w-full text-left p-3.5 rounded-r-lg border-l-2 space-y-1 mt-1 text-xs sm:text-sm ${
+                  isCorrect
+                    ? 'border-emerald-500/70 bg-emerald-500/5 dark:bg-emerald-500/10'
+                    : 'border-rose-500/70 bg-rose-500/5 dark:bg-rose-500/10'
+                }`}
+              >
+                <div
+                  className={`flex items-center gap-1.5 font-medium ${
+                    isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'
+                  }`}
+                >
+                  <Info className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                  <span>Правило винительного падежа:</span>
                 </div>
-              )}
+                <p className="text-zinc-700 dark:text-zinc-300 leading-relaxed font-normal">
+                  {currentItem.ruleExplanation}
+                </p>
+              </div>
 
               <div className="mt-3 flex flex-col items-center gap-1">
                 <button
