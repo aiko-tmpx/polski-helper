@@ -8,11 +8,14 @@ export type ScreenState =
   | 'train-plural-adj'
   | 'train-plural-phrases'
   | 'train-virile-nouns'
+  | 'train-virile-adj'
+  | 'train-virile-phrases'
   | 'rules-gender'
   | 'rules-plural'
   | 'rules-virile';
 
 export type PluralSubMode = 'nouns' | 'adjectives' | 'phrases';
+export type VirileSubMode = 'nouns' | 'adjectives' | 'phrases';
 
 export type RulesMode = 'short' | 'long';
 
@@ -41,6 +44,33 @@ export interface VirileNounWord {
   detail: string;
   alternation?: string;
   isException?: boolean;
+}
+
+export interface VirileAdjectiveWord {
+  id: string;
+  singular: string;
+  plural: string;
+  translation: string;
+  alternation: string;
+  group: 'k_g_r_c' | 'other_consonants';
+  ruleExplanation: string;
+  options: string[];
+}
+
+export interface VirilePhraseItem {
+  id: string;
+  adjSingular: string;
+  adjPlural: string;
+  adjExplanation: string;
+  adjOptions: string[];
+
+  nounSingular: string;
+  nounPlural: string;
+  nounEnding: '-i' | '-y' | '-e' | '-owie';
+  nounExplanation: string;
+
+  translation: string;
+  fullPlural: string;
 }
 
 export interface GenderWord {

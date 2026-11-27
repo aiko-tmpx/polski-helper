@@ -382,7 +382,79 @@ export const FullscreenRules: React.FC<FullscreenRulesProps> = ({ type, onClose 
                   </div>
                 </section>
 
-                {/* 2. Traps & Alternations Callout */}
+                {/* 2. Virile Adjectives Rules Card */}
+                <section className="p-6 sm:p-7 rounded-xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-5 shadow-xs">
+                  <div className="border-b border-zinc-100 dark:border-zinc-800 pb-3.5">
+                    <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                      Прилагательные: jacy? (oni)
+                    </h2>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                      Окончание зависит от согласной основы (мутация согласного):
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+                    {/* Column 1: -k, -g, -r, -c (-y) */}
+                    <div className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80 space-y-2.5">
+                      <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-700 pb-2">
+                        <span className="font-semibold text-zinc-900 dark:text-zinc-100 font-sans">
+                          Основа на -k, -g, -r, -c
+                        </span>
+                        <span className="px-2 py-0.5 rounded text-[11px] font-bold border border-sky-500/30 bg-sky-500/10 text-sky-800 dark:text-sky-300">
+                          -y
+                        </span>
+                      </div>
+                      <div className="space-y-1.5 text-zinc-600 dark:text-zinc-400">
+                        <div>
+                          <span className="font-semibold text-zinc-900 dark:text-zinc-100">-ki → -cy:</span> polski → polscy, bliski → bliscy
+                        </div>
+                        <div>
+                          <span className="font-semibold text-zinc-900 dark:text-zinc-100">-gi → -dzy:</span> drogi → drodzy, ubogi → ubodzy
+                        </div>
+                        <div>
+                          <span className="font-semibold text-zinc-900 dark:text-zinc-100">-ry → -rzy:</span> stary → starzy, dobry → dobrzy
+                        </div>
+                        <div>
+                          <span className="font-semibold text-zinc-900 dark:text-zinc-100">-cy → -cy:</span> obcy → obcy (без изменений)
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Column 2: Other consonants (-i) */}
+                    <div className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80 space-y-2.5">
+                      <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-700 pb-2">
+                        <span className="font-semibold text-zinc-900 dark:text-zinc-100 font-sans">
+                          Остальные согласные
+                        </span>
+                        <span className="px-2 py-0.5 rounded text-[11px] font-bold border border-purple-500/30 bg-purple-500/10 text-purple-800 dark:text-purple-300">
+                          -i
+                        </span>
+                      </div>
+                      <div className="space-y-1.5 text-zinc-600 dark:text-zinc-400">
+                        <div>
+                          <span className="font-semibold text-zinc-900 dark:text-zinc-100">-dy → -dzi:</span> młody → młodzi, chudy → chudzi
+                        </div>
+                        <div>
+                          <span className="font-semibold text-zinc-900 dark:text-zinc-100">-ty → -ci:</span> pracowity → pracowici, otwarty → otwarci
+                        </div>
+                        <div>
+                          <span className="font-semibold text-zinc-900 dark:text-zinc-100">-ny → -ni / -ony → -eni:</span> inteligentni, zmęczeni
+                        </div>
+                        <div>
+                          <span className="font-semibold text-zinc-900 dark:text-zinc-100">-ły → -li:</span> miły → mili, szczupły → szczupli
+                        </div>
+                        <div>
+                          <span className="font-semibold text-zinc-900 dark:text-zinc-100">-wy → -wi / -my → -mi:</span> życzliwi, znajomi
+                        </div>
+                        <div>
+                          <span className="font-semibold text-zinc-900 dark:text-zinc-100">-szy / -chy → -si:</span> młodsi, starsi, cisi
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* 3. Traps & Alternations Callout */}
                 <div className="p-5 sm:p-6 rounded-r-xl border-l-2 border-amber-500/80 bg-amber-500/5 dark:bg-amber-500/10 space-y-3.5">
                   <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-400">
                     <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} />

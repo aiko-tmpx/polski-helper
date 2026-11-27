@@ -151,6 +151,28 @@ export const App: React.FC = () => {
         {/* 6. Virile Training: Nouns */}
         {currentScreen === 'train-virile-nouns' && (
           <VirileModule
+            key="virile-nouns"
+            initialSubMode="nouns"
+            onBackToMenu={() => setCurrentScreen('menu')}
+            onOpenRules={() => navigateTo('rules-virile')}
+          />
+        )}
+
+        {/* 6.1 Virile Training: Adjectives */}
+        {currentScreen === 'train-virile-adj' && (
+          <VirileModule
+            key="virile-adjectives"
+            initialSubMode="adjectives"
+            onBackToMenu={() => setCurrentScreen('menu')}
+            onOpenRules={() => navigateTo('rules-virile')}
+          />
+        )}
+
+        {/* 6.2 Virile Training: Phrases */}
+        {currentScreen === 'train-virile-phrases' && (
+          <VirileModule
+            key="virile-phrases"
+            initialSubMode="phrases"
             onBackToMenu={() => setCurrentScreen('menu')}
             onOpenRules={() => navigateTo('rules-virile')}
           />

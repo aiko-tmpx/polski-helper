@@ -118,3 +118,74 @@ Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero ga
 - [ ] **14. Design System Enhancement: Mobbin UI Pattern Integration**
   - Connect Mobbin plugin (`antigravity-plugins-partners/plugin/mobbin`) for production mobile/web design patterns (Anki, Quizlet, Duolingo, Linear).
   - Audit and refine interactive flashcard transitions and dictionary layout against top-tier language learning applications.
+
+---
+
+## Active Epic: Grammar Expansion & Polish Cases Engine (Przypadki)
+
+Status: **In Implementation (Task 15 completed, moving to Task 16)**  
+Pedagogical Model: **Dual-tier (Tier 1: High-speed morphology micro-drills + Tier 2: Mega Mode context-sentence trainer)**  
+Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero gamification)**
+
+### Tasks:
+
+- [x] **15. Virile Module Expansion: Przymiotniki & Mix Mode (Męskoosobowy: oni)**
+  - Database: Add masculine-personal adjectives (`jaki?` → `jacy?`) with phonetic consonant shifts:
+    - Group 1 (-k, -g, -r, -c → `-y`): `-ki:-cy` (*polscy, bliscy*), `-gi:-dzy` (*drodzy, ubodzy*), `-ry:-rzy` (*starzy, dobrzy, mądrzy*), `-cy` unchanged (*obcy*).
+    - Group 2 (other consonants → `-i` with stem palatalization): `-dy:-dzi` (*młodzi*), `-ty:-ci` (*pracowici*), `-ny:-ni / -ony:-eni` (*inteligentni, zmęczeni*), `-ły:-li` (*mili*), `-my:-mi / -wy:-wi` (*znajomi, życzliwi*), `-szy / -chy:-si` (*młodsi, cisi*).
+  - UI in `VirileModule.tsx`:
+    - Refactor to 3-tab layout: Nouns (`Rzeczowniki`), Adjectives (`Przymiotniki: jacy?`), Phrases (`Mix Mode: Przymiotnik + Rzeczownik`).
+    - Hotkey navigation (`1`, `2`, `3`, `4`) and rule feedback on consonant alternations.
+  - Grammar Reference: Update `FullscreenRules.tsx` with masculine-personal adjective declension table.
+
+- [ ] **16. Biernik Module (Винительный падеж — Kogo? Co?)**
+  - Database: Direct object vocabulary across genders with transitive verbs (*mam, widzę, kupuję, lubię, czytam, piję*) and directional prepositions (*na, przez, o, po*).
+  - Rules covered:
+    - Feminine: adjective `-ą`, noun `-ę` (*nową książkę, czarną kawę*), consonant stems unchanged (*noc*).
+    - Masculine animate: adjective `-ego`, noun `-a` (*dobrego psa, młodego studenta*).
+    - Masculine inanimate & Neuter: unchanged (= Mianownik: *nowy telefon, zimne mleko*).
+    - Masculine ending in `-a`: inflects like feminine (*kolegę, artystę*).
+    - Personal pronouns in Biernik (*mnie, cię/ciebie, go/jego, ją, nas, was, ich/je*).
+  - UI: `BiernikModule.tsx` with category tabs and Linear-style `<kbd>` options.
+
+- [ ] **17. Dopełniacz: «-a czy -u?» Dual Mode Drill + e ruchome (Мужской род)**
+  - Database: Comprehensive masculine inanimate nouns with semantic categorization:
+    - Ending `-a`: tools/utensils (*nóż, talerz, klucz*), fruits/vegetables/mushrooms (*pomidor, banan, ogórek*), months (*stycznia, maja*), brands (*fiata, samsunga*), dances/sports (*walca, tenisa*), currencies/units (*dolara, metra, litra*), suffixes `-ik / -nik / -ek`.
+    - Ending `-u`: mass/liquids/substances (*cukru, ryżu, soku, miodu, makaronu*), abstract ideas (*czasu, strachu, spokoju*), days of the week (*poniedziałku*), transport (*samochodu, pociągu*), buildings/spaces (*domu, hotelu, lasu*), modern loanwords (*internetu, biznesu*), truncated verbs (*długopisu, przepisu*).
+  - Fleeting 'e' engine (*e ruchome*): Explicit stem mutation display (*kubek → kubka*, *kawałek → kawałka*, *pies → psa*, *cukier → cukru*).
+  - UX:
+    - Learning mode: Contextual containers/measures (*plasterek pomidora*, *karton soku*, *kromka chleba*) + semantic category badge hint + full word buttons (`[1] pomidora` vs `[2] pomidoru`).
+    - Blitz mode: High-speed binary toggle (`1` vs `2`) for rapid automation.
+
+- [ ] **18. Dopełniacz: Full Context Module (Все роды + Предлоги + Местоимения)**
+  - Comprehensive coverage of remaining genders:
+    - Feminine: hard/hardened stems → `-y` (*kawy, herbaty, ulicy*); soft stems, `-l`, `-k, -g` → `-i` (*babci, kuchni, mąki*); foreign `-ia` → `-ii` (*Hiszpanii*).
+    - Neuter: always `-a` (*okna, mleka, jabłka*).
+    - Adjectives: masc/neut `-ego / -iego`, fem `-ej / -iej`.
+  - Contextual triggers:
+    - Absence: *Nie ma...* (*chleba, mleka, kawy, czasu*).
+    - Measure & quantity: *kilo cukru, szklanka wody, plasterek sera*.
+    - Prepositions: *do, od, dla, bez, z, u, obok, koło, podczas, oprócz*.
+    - Verbs of governance: *szukać, bać się, potrzebować, uczyć się*.
+    - Personal pronouns in Dopełniacz (*mnie, cię/ciebie, go/jego/niego, jej/niej, nas, was, ich/nich*).
+
+- [ ] **19. Transformation Trainer: Negacja (Biernik ➔ Dopełniacz)**
+  - Core linguistic bridge: Transforming affirmative sentences into negative constructions.
+  - Examples:
+    - *Mam nowy samochód* → *Nie mam [ nowego samochodu ]*
+    - *Piję czarną kawę* → *Nie piję [ czarnej kawy ]*
+    - *Znam tego lekarza* → *Nie znam [ tego lekarza ]*
+    - *Jem słodkie ciastko* → *Nie jem [ słodkiego ciastka ]*
+  - Instant trigger breakdown on submit (verb negated → accusative shifts to genitive).
+
+- [ ] **20. Universal Context-Sentence Trainer (Mega Mode: Zdania w kontekście)**
+  - Unified sentence database schema (`CaseSentenceItem`) with sentence templates, `{slot}`, lemma `(nowa, praca)`, target case, trigger explanation, and 4 inflected distractor options.
+  - Case Selector bar with toggle chips: `[✓ Biernik] [✓ Dopełniacz] [ Narzędnik ] [ Miejscownik ] [ Celownik ]`.
+  - Sentence runner with hotkeys `1–4` and detailed post-answer trigger analysis (identifying the governing verb/preposition and explaining the exact case ending).
+
+- [ ] **21. Case Engine Expansion (Narzędnik, Miejscownik, Celownik)**
+  - Modular addition of the remaining cases:
+    - Narzędnik (Instrumental: kim? czym? — preposition `z`, professions, tools).
+    - Miejscownik (Locative: o kim? o czym? — prepositions `w, na, o, po, przy`, consonant shifts).
+    - Celownik (Dative: komu? czemu? — indirect objects, verbs *dziękować, pomagać, mówić*).
+  - Seamless auto-enabling of new case chips in the Mega Mode selector without engine changes.
