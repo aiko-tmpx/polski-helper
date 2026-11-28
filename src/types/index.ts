@@ -21,6 +21,7 @@ export type ScreenState =
   | 'train-dopelniacz-adj'
   | 'train-dopelniacz-phrases'
   | 'train-dopelniacz-pronouns'
+  | 'train-dopelniacz-plural'
   | 'train-negation'
   | 'train-mega-mode'
   | 'rules-gender'
@@ -34,6 +35,21 @@ export type PluralSubMode = 'nouns' | 'adjectives' | 'phrases';
 export type VirileSubMode = 'nouns' | 'adjectives' | 'phrases';
 export type BiernikSubMode = 'nouns' | 'adjectives' | 'phrases' | 'pronouns';
 export type DopelniaczSubMode = 'nouns' | 'adjectives' | 'phrases' | 'pronouns';
+export type DopelniaczPluralCategory = 'all' | 'męski' | 'żeński' | 'nijaki' | 'przymiotnik';
+export type DopelniaczPluralEnding = '-ów' | '-i' | '-y' | 'ø' | '-ych' | '-ich';
+
+export interface DopelniaczPluralItem {
+  id: string;
+  triggerPhrase: string;
+  baseWord: string;
+  correct: string;
+  translation: string;
+  genderCategory: 'męski' | 'żeński' | 'nijaki' | 'przymiotnik';
+  ending: DopelniaczPluralEnding;
+  stemType: string;
+  ruleExplanation: string;
+  options: string[];
+}
 export type NegationCategory = 'all' | 'żeński' | 'męski' | 'nijaki' | 'mnoga';
 
 export type PolishCase =

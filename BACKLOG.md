@@ -189,27 +189,28 @@ Design System: **AGENTS.md (Developer-grade, Linear/shadcn, zero emojis, zero ga
   - Sentence runner with hotkeys `1–4` and detailed post-answer trigger analysis (identifying the governing verb/preposition and explaining the exact case ending).
   - UI in `MegaModeModule.tsx` with dynamic case filtering, audio pronunciation, inline slot rendering, Linear-style `<kbd>` options, and spacebar progression.
 
-- [ ] **21. Dopełniacz liczby mnogiej (Родительный множественного числа: -ów, -i, -y, ø + e ruchome)**
+- [x] **21. Dopełniacz liczby mnogiej (Родительный множественного числа: -ów, -i, -y, ø + e ruchome)**
   - Учебная база по правилам из воркшита (с контекстом емкостей, мер и числительных от 5+):
     - **Rodzaj męski**:
       - Окончание `-ów` (твердые основы, `-j, -c`, мужско-личные на `-owie`): *naleśników, orzechów, napojów, owoców, panów, mistrzów, tramwajów*.
-      - Окончание `-i` (мягкие основы): *śledzi, łososi, liści, koktajli*.
+      - Окончание `-i` (мягкие основы): *śledzi, łososi, liści, koktajli, gości*.
       - Окончание `-y` (отвердевшие основы `-sz, -cz, -rz, -ż`): *groszy, noży, talerzy, kluczy, koszy, bagaży*.
     - **Rodzaj żeński**:
-      - Нулевое окончание `ø`: *malin, przypraw*.
-      - Нулевое окончание с беглой гласной `e ruchome` при стечении согласных (*zbitka spółgłosek*): *frytki → frytek, bułki → bułek, sałatki → sałatek, truskawki → truskawek*.
-      - Окончание `-i` (мягкие основы): *wiśni, czereśni, garści, porcji*.
-      - Окончание `-y` (отвердевшие основы): *nocy, słodyczy, podróży, twarzy*.
+      - Нулевое окончание `ø`: *malin, przypraw, kobiet, godzin*.
+      - Нулевое окончание с беглой гласной `e ruchome` при стечении согласных (*zbitka spółgłosek*): *frytki → frytek, bułki → bułek, sałatki → sałatek, truskawki → truskawek, surówek*.
+      - Окончание `-i` (мягкие основы): *wiśni, czereśni, garści, porcji, restauracji*.
+      - Окончание `-y` (отвердевшие основы): *nocy, słodyczy, podróży, twarzy, rzeczy*.
     - **Rodzaj nijaki**:
-      - Нулевое окончание `ø`: *winogron, ciast, miejsc*.
-      - Нулевое окончание с `e ruchome`: *jabłek, ciastek, krzeseł, jajek*.
+      - Нулевое окончание `ø`: *winogron, ciast, miejsc, drzew*.
+      - Нулевое окончание с `e ruchome`: *jabłek, ciastek, krzeseł, jajek, okien*.
       - Окончание `-ów` для латинских заимствований на `-um`: *muzeów, liceów, akwariów, centrów*.
     - **Przymiotniki (jakich?)**:
-      - `-ych` (твердые и отвердевшие): *świeżych, dobrych, czarnych*.
-      - `-ich` (мягкие, `-k, -g`): *polskich, słodkich, drogich*.
+      - `-ych` (твердые и отвердевшие): *świeżych, dobrych, czarnych, zimnych*.
+      - `-ich` (мягкие, `-k, -g`): *polskich, słodkich, drogich, wielkich, tanich*.
   - UX-модуль тренировки:
     - Контекст количества: *dziesięć groszy, pięć muzeów, kilo jabłek, porcja frytek, puszka śledzi, garść orzechów*.
     - Дрилл окончаний с мгновенной подсветкой типа основы (твердая, мягкая, отвердевшая, заимствование на *-um* или беглая *e*).
+    - Категории фильтров: *Все*, *Мужской (-ów, -i, -y)*, *Женский (ø, -i, -y)*, *Средний (ø, -ów)*, *Прилагательные (-ych, -ich)*.
   - Справочник: Сводная таблица распределения окончаний множественного числа в `FullscreenRules.tsx`.
 
 - [ ] **22. Case Engine Expansion (Narzędnik, Miejscownik, Celownik)**

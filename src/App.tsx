@@ -13,6 +13,7 @@ import { VirileModule } from './components/VirileModule';
 import { BiernikModule } from './components/BiernikModule';
 import { DopelniaczBlitzModule } from './components/DopelniaczBlitzModule';
 import { DopelniaczModule } from './components/DopelniaczModule';
+import { DopelniaczPluralModule } from './components/DopelniaczPluralModule';
 import { NegationModule } from './components/NegationModule';
 import { MegaModeModule } from './components/MegaModeModule';
 import { FullscreenRules } from './components/FullscreenRules';
@@ -273,7 +274,15 @@ export const App: React.FC = () => {
           />
         )}
 
-        {/* 6.7 Mega Mode: Context Sentence Trainer (Zdania w kontekście) */}
+        {/* 6.7 Dopełniacz Plural Trainer (Liczba mnoga: -ów, -i, -y, ø) */}
+        {currentScreen === 'train-dopelniacz-plural' && (
+          <DopelniaczPluralModule
+            onBackToMenu={() => setCurrentScreen('menu')}
+            onOpenRules={() => navigateTo('rules-dopelniacz')}
+          />
+        )}
+
+        {/* 6.8 Mega Mode: Context Sentence Trainer (Zdania w kontekście) */}
         {currentScreen === 'train-mega-mode' && (
           <MegaModeModule
             onBackToMenu={() => setCurrentScreen('menu')}

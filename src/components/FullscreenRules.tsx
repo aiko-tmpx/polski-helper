@@ -727,6 +727,167 @@ export const FullscreenRules: React.FC<FullscreenRulesProps> = ({ type, onClose 
                 </div>
               </section>
 
+              {/* Dopełniacz Liczby Mnogiej Table (Wszystkie rodzaje) */}
+              <section className="p-6 sm:p-7 rounded-xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-4 shadow-xs">
+                <div className="border-b border-zinc-100 dark:border-zinc-800 pb-3.5">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-rose-600 dark:text-rose-400 font-semibold">
+                    Liczba mnoga (kogo? czego?)
+                  </span>
+                  <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mt-0.5">
+                    Множественное число: Dopełniacz l.mn.
+                  </h2>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    Распределение окончаний существительных (-ów, -i, -y, ø) и прилагательных (-ych, -ich)
+                  </p>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs font-mono">
+                    <thead>
+                      <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 uppercase tracking-wider">
+                        <th className="py-2.5 pr-4 font-medium">Род / Часть речи</th>
+                        <th className="py-2.5 px-4 font-medium">Окончание</th>
+                        <th className="py-2.5 px-4 font-medium">Условия основы</th>
+                        <th className="py-2.5 pl-4 font-medium">Примеры (с мерами / числами)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                      <tr>
+                        <td className="py-3 pr-4 font-sans font-medium text-zinc-900 dark:text-zinc-100" rowSpan={3}>
+                          Мужской (męski)
+                        </td>
+                        <td className="py-3 px-4 text-rose-600 dark:text-rose-400 font-bold">
+                          -ów
+                        </td>
+                        <td className="py-3 px-4 text-zinc-600 dark:text-zinc-400">
+                          Твердые основы, основы на -j, -c и мужско-личные на -owie
+                        </td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-400">
+                          kilka naleśników, garść orzechów, zestaw napojów, koszyk owoców, panów, mistrzów, tramwajów
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 px-4 text-sky-600 dark:text-sky-400 font-bold">
+                          -i
+                        </td>
+                        <td className="py-3 px-4 text-zinc-600 dark:text-zinc-400">
+                          Мягкие основы (-dź, -si, -ści, -l)
+                        </td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-400">
+                          puszka śledzi, kilka łososi, bukiet liści, zestaw koktajli, wielu gości
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 px-4 text-amber-600 dark:text-amber-400 font-bold">
+                          -y
+                        </td>
+                        <td className="py-3 px-4 text-zinc-600 dark:text-zinc-400">
+                          Отвердевшие основы (-sz, -cz, -rz, -ż)
+                        </td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-400">
+                          dziesięć groszy, zestaw noży, komplet talerzy, pięć kluczy, kilka koszy, dużo bagaży
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td className="py-3 pr-4 font-sans font-medium text-zinc-900 dark:text-zinc-100" rowSpan={3}>
+                          Женский (żeński)
+                        </td>
+                        <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-bold">
+                          ø
+                        </td>
+                        <td className="py-3 px-4 text-zinc-600 dark:text-zinc-400">
+                          Большинство слов; при стечении согласных — беглая гласная <strong className="text-zinc-900 dark:text-zinc-100">e</strong>
+                        </td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-400">
+                          dzbanek malin, zestaw przypraw, pięć kobiet • frytek, bułek, sałatek, truskawek, surówek
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 px-4 text-sky-600 dark:text-sky-400 font-bold">
+                          -i
+                        </td>
+                        <td className="py-3 px-4 text-zinc-600 dark:text-zinc-400">
+                          Мягкие основы (-śni, -ści, заимствования на -cja)
+                        </td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-400">
+                          kilo wiśni, miska czereśni, kilka garści, dużo porcji, restauracji
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 px-4 text-amber-600 dark:text-amber-400 font-bold">
+                          -y
+                        </td>
+                        <td className="py-3 px-4 text-zinc-600 dark:text-zinc-400">
+                          Отвердевшие основы (-c, -cz, -ż, -rz)
+                        </td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-400">
+                          parę nocy, koszyk słodyczy, wiele podróży, kilka twarzy, dużo rzeczy
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td className="py-3 pr-4 font-sans font-medium text-zinc-900 dark:text-zinc-100" rowSpan={2}>
+                          Средний (nijaki)
+                        </td>
+                        <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-bold">
+                          ø
+                        </td>
+                        <td className="py-3 px-4 text-zinc-600 dark:text-zinc-400">
+                          Большинство слов; при стечении согласных — беглая гласная <strong className="text-zinc-900 dark:text-zinc-100">e</strong>
+                        </td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-400">
+                          kiść winogron, zestaw ciast, kilka miejsc • kilo jabłek, paczka ciastek, dwanaście krzeseł, jajek, okien
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 px-4 text-rose-600 dark:text-rose-400 font-bold">
+                          -ów
+                        </td>
+                        <td className="py-3 px-4 text-zinc-600 dark:text-zinc-400">
+                          Заимствования на <strong className="text-zinc-900 dark:text-zinc-100">-um</strong> в ед. числе
+                        </td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-400">
+                          pięć muzeów, kilka liceów, pięć akwariów, centrów
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td className="py-3 pr-4 font-sans font-medium text-zinc-900 dark:text-zinc-100" rowSpan={2}>
+                          Прилагательные (jakich?)
+                        </td>
+                        <td className="py-3 px-4 text-violet-600 dark:text-violet-400 font-bold">
+                          -ych
+                        </td>
+                        <td className="py-3 px-4 text-zinc-600 dark:text-zinc-400">
+                          После твердых и отвердевших согласных
+                        </td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-400">
+                          kilogram świeżych warzyw, koszyk dobrych owoców, komplet czarnych noży, zimnych napojów
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 px-4 text-indigo-600 dark:text-indigo-400 font-bold">
+                          -ich
+                        </td>
+                        <td className="py-3 px-4 text-zinc-600 dark:text-zinc-400">
+                          После мягких согласных и после <strong className="text-zinc-900 dark:text-zinc-100">-k, -g</strong>
+                        </td>
+                        <td className="py-3 pl-4 text-zinc-600 dark:text-zinc-400">
+                          skrzynka polskich jabłek, miska słodkich wiśni, lista drogich restauracji, pięć wielkich muzeów
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800/80 text-xs text-zinc-600 dark:text-zinc-400 space-y-1.5">
+                  <div>• <strong className="text-zinc-900 dark:text-zinc-100">Мужско-личные на -owie</strong>: panowie → panów, uczniowie → uczniów, mistrzowie → mistrzów.</div>
+                  <div>• <strong className="text-zinc-900 dark:text-zinc-100">Основы на -j и -c</strong>: napojów, tramwajów, pokojów, owoców (форма на -ów более литературная).</div>
+                  <div>• <strong className="text-zinc-900 dark:text-zinc-100">Беглая гласная (e ruchome)</strong>: появляется при нулевом окончании, если на конце слова стечение двух согласных: frytki → fryt<strong className="text-rose-600 dark:text-rose-400">e</strong>k, bułki → buł<strong className="text-rose-600 dark:text-rose-400">e</strong>k, jabłka → jabł<strong className="text-rose-600 dark:text-rose-400">e</strong>k, jajka → jaj<strong className="text-rose-600 dark:text-rose-400">e</strong>k.</div>
+                </div>
+              </section>
+
               {/* Usage Triggers: Kiedy używamy Dopełniacza? */}
               <section className="p-6 sm:p-7 rounded-xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-4 shadow-xs">
                 <div className="border-b border-zinc-100 dark:border-zinc-800 pb-3.5">

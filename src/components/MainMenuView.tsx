@@ -537,6 +537,24 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
               strokeWidth={1.75}
             />
           </button>
+
+          <button
+            onClick={() => onNavigate('train-dopelniacz-plural')}
+            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+          >
+            <div>
+              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+                Множественное число (-ów, -i, -y, ø)
+              </div>
+              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
+                dziesięć groszy, kilo jabłek, pięć muzeów, porcja frytek
+              </div>
+            </div>
+            <ChevronRight
+              className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
+              strokeWidth={1.75}
+            />
+          </button>
         </div>
       </section>
 
