@@ -3,11 +3,8 @@ import {
   ArrowLeft,
   BookOpen,
   Volume2,
-  CheckCircle2,
-  XCircle,
   ArrowRight,
   Info,
-  ArrowDown,
 } from 'lucide-react';
 import type { NegationCategory, NegationTransformationItem } from '../types';
 import { NEGATION_TRANSFORMATION_DATA } from '../data/caseWords/negationWords';
@@ -139,39 +136,37 @@ export const NegationModule: React.FC<NegationModuleProps> = ({
               : 'border-zinc-200 dark:border-zinc-800'
           }`}
         >
-          {/* Step 1: Affirmative sentence (Biernik) */}
-          <div className="w-full flex flex-col items-center pb-4 border-b border-zinc-100 dark:border-zinc-800/80">
-            <span className="text-[11px] uppercase tracking-wider font-medium text-zinc-400 dark:text-zinc-500 mb-1.5">
-              Утверждение (Biernik — Винительный)
-            </span>
-            <div className="flex items-center justify-center gap-2">
-              <span className="text-lg sm:text-xl font-medium text-zinc-700 dark:text-zinc-300">
+          {/* Affirmative sentence reference */}
+          <div className="w-full flex items-center justify-between pb-3.5 border-b border-zinc-100 dark:border-zinc-800/80">
+            <div className="flex items-baseline gap-2 text-left">
+              <span className="text-xs text-zinc-400 dark:text-zinc-500 shrink-0">Утверждение:</span>
+              <span className="text-sm sm:text-base font-medium text-zinc-700 dark:text-zinc-300">
                 {currentItem.affirmativeSentence}
               </span>
-              <button
-                onClick={() => speakPolish(currentItem.affirmativeSentence)}
-                title="Прослушать утверждение"
-                className="p-1 rounded text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors"
-              >
-                <Volume2 className="w-3.5 h-3.5" strokeWidth={1.75} />
-              </button>
             </div>
+            <button
+              onClick={() => speakPolish(currentItem.affirmativeSentence)}
+              title="Прослушать утверждение"
+              className="p-1 rounded text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors shrink-0 ml-2"
+            >
+              <Volume2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+            </button>
           </div>
 
-          {/* Transformation connector */}
-          <div className="py-2.5 flex items-center justify-center gap-1.5 text-xs font-mono text-zinc-400 dark:text-zinc-500">
-            <ArrowDown className="w-3.5 h-3.5 text-rose-500/80" strokeWidth={2} />
-            <span className="uppercase tracking-wider font-semibold text-rose-600 dark:text-rose-400 text-[11px]">
-              Отрицание (Biernik ➔ Dopełniacz)
-            </span>
-          </div>
-
-          {/* Step 2: Negative prompt (Dopełniacz) */}
-          <div className="flex items-center justify-center gap-2.5 mb-2">
+          {/* Negative prompt */}
+          <div className="pt-4 flex items-center justify-center gap-2.5 mb-2">
             <h1 className="text-2xl sm:text-3xl font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight">
               <span>{currentItem.negativeLeadIn} </span>
-              <span className="text-rose-600 dark:text-rose-400 border-b-2 border-rose-500/50 pb-0.5">
-                {isAnswered ? currentItem.negativeCorrect : '[ ? ]'}
+              <span
+                className={`border-b-2 pb-0.5 transition-colors ${
+                  isAnswered
+                    ? isCorrect
+                      ? 'text-emerald-600 dark:text-emerald-400 border-emerald-500/60 font-semibold'
+                      : 'text-rose-600 dark:text-rose-400 border-rose-500/60 font-semibold'
+                    : 'text-rose-600 dark:text-rose-400 border-rose-500/50'
+                }`}
+              >
+                {isAnswered ? currentItem.negativeCorrect : `[ ${currentItem.affirmativeObject} ]`}
               </span>
             </h1>
             {isAnswered && (
@@ -193,26 +188,9 @@ export const NegationModule: React.FC<NegationModuleProps> = ({
           {/* Feedback State */}
           {isAnswered && (
             <div className="w-full flex flex-col items-center gap-3 animate-fadeIn">
+              {/* Grammar Explanation Box */}
               <div
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border ${
-                  isCorrect
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                    : 'border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300'
-                }`}
-              >
-                {isCorrect ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.75} />
-                ) : (
-                  <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" strokeWidth={1.75} />
-                )}
-                <span>
-                  {currentItem.negativeLeadIn} <span className="font-semibold">{currentItem.negativeCorrect}</span>
-                </span>
-              </div>
-
-              {/* Grammar Explanation Box (on both correct and incorrect) */}
-              <div
-                className={`w-full text-left p-3.5 rounded-r-lg border-l-2 space-y-1 mt-1 text-xs sm:text-sm ${
+                className={`w-full text-left p-3.5 rounded-xl border-l-2 space-y-1 text-xs sm:text-sm ${
                   isCorrect
                     ? 'border-emerald-500/70 bg-emerald-500/5 dark:bg-emerald-500/10'
                     : 'border-rose-500/70 bg-rose-500/5 dark:bg-rose-500/10'
@@ -231,7 +209,7 @@ export const NegationModule: React.FC<NegationModuleProps> = ({
                 </p>
               </div>
 
-              <div className="mt-3 flex flex-col items-center gap-1">
+              <div className="mt-2 flex flex-col items-center gap-1">
                 <button
                   onClick={handleNext}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-white text-sm font-medium transition-colors shadow-xs active:scale-98"

@@ -9,8 +9,6 @@ import {
 import { speakPolish, playSuccessSound, playErrorSound } from '../utils/audio';
 import {
   Volume2,
-  CheckCircle2,
-  XCircle,
   ArrowRight,
   BookOpen,
   ArrowLeft,
@@ -185,7 +183,15 @@ export const BiernikModule: React.FC<BiernikModuleProps> = ({
               {hasInlinePlaceholder ? (
                 <>
                   <span>{currentItem.leadIn.split(placeholder)[0]}</span>
-                  <span className="text-rose-600 dark:text-rose-400 border-b-2 border-rose-500/50 pb-0.5 mx-1">
+                  <span
+                    className={`border-b-2 pb-0.5 mx-1 transition-colors ${
+                      isAnswered
+                        ? isCorrect
+                          ? 'text-emerald-600 dark:text-emerald-400 border-emerald-500/60 font-semibold'
+                          : 'text-rose-600 dark:text-rose-400 border-rose-500/60 font-semibold'
+                        : 'text-rose-600 dark:text-rose-400 border-rose-500/50'
+                    }`}
+                  >
                     {isAnswered ? currentItem.correct : placeholder}
                   </span>
                   <span>{currentItem.leadIn.split(placeholder)[1]}</span>
@@ -193,7 +199,15 @@ export const BiernikModule: React.FC<BiernikModuleProps> = ({
               ) : (
                 <>
                   <span>{currentItem.leadIn} </span>
-                  <span className="text-rose-600 dark:text-rose-400 border-b-2 border-rose-500/50 pb-0.5">
+                  <span
+                    className={`border-b-2 pb-0.5 transition-colors ${
+                      isAnswered
+                        ? isCorrect
+                          ? 'text-emerald-600 dark:text-emerald-400 border-emerald-500/60 font-semibold'
+                          : 'text-rose-600 dark:text-rose-400 border-rose-500/60 font-semibold'
+                        : 'text-rose-600 dark:text-rose-400 border-rose-500/50'
+                    }`}
+                  >
                     {isAnswered ? currentItem.correct : placeholder}
                   </span>
                 </>
@@ -219,37 +233,9 @@ export const BiernikModule: React.FC<BiernikModuleProps> = ({
           {/* Feedback State */}
           {isAnswered && (
             <div className="w-full flex flex-col items-center gap-3 animate-fadeIn">
-              <div
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border ${
-                  isCorrect
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                    : 'border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300'
-                }`}
-              >
-                {isCorrect ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.75} />
-                ) : (
-                  <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" strokeWidth={1.75} />
-                )}
-                <span>
-                  {hasInlinePlaceholder ? (
-                    currentItem.leadIn.split(placeholder).map((part, idx, arr) => (
-                      <span key={idx}>
-                        {part}
-                        {idx < arr.length - 1 && <span className="font-semibold">{currentItem.correct}</span>}
-                      </span>
-                    ))
-                  ) : (
-                    <>
-                      {currentItem.leadIn} <span className="font-semibold">{currentItem.correct}</span>
-                    </>
-                  )}
-                </span>
-              </div>
-
               {/* Grammar Explanation Box (on both correct and incorrect) */}
               <div
-                className={`w-full text-left p-3.5 rounded-r-lg border-l-2 space-y-1 mt-1 text-xs sm:text-sm ${
+                className={`w-full text-left p-3.5 rounded-xl border-l-2 space-y-1 text-xs sm:text-sm ${
                   isCorrect
                     ? 'border-emerald-500/70 bg-emerald-500/5 dark:bg-emerald-500/10'
                     : 'border-rose-500/70 bg-rose-500/5 dark:bg-rose-500/10'
@@ -268,7 +254,7 @@ export const BiernikModule: React.FC<BiernikModuleProps> = ({
                 </p>
               </div>
 
-              <div className="mt-3 flex flex-col items-center gap-1">
+              <div className="mt-2 flex flex-col items-center gap-1">
                 <button
                   onClick={handleNext}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-white text-sm font-medium transition-colors shadow-xs active:scale-98"

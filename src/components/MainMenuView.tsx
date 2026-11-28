@@ -519,39 +519,14 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
               strokeWidth={1.75}
             />
           </button>
-        </div>
-      </section>
 
-      {/* Module 6: Negacja (Biernik ➔ Dopełniacz) */}
-      <section className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xs overflow-hidden transition-colors">
-        <div className="flex items-center justify-between gap-3 p-5 sm:p-6 pb-4">
-          <div>
-            <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-              Трансформация: Отрицание (Negacja)
-            </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Синтаксический мост: переход Biernik ➔ Dopełniacz при отрицании
-            </p>
-          </div>
-
-          <button
-            onClick={() => onNavigate('rules-dopelniacz')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 transition-colors shrink-0"
-            title="Открыть справочник правил"
-          >
-            <BookOpen className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" strokeWidth={1.75} />
-            <span>Правило</span>
-          </button>
-        </div>
-
-        <div className="border-t border-zinc-100 dark:border-zinc-800/80 divide-y divide-zinc-100 dark:divide-zinc-800/80">
           <button
             onClick={() => onNavigate('train-negation')}
             className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
             <div>
               <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Тренажер отрицания
+                Отрицание (Biernik ➔ Dopełniacz)
               </div>
               <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
                 Mam nowy samochód → Nie mam nowego samochodu
@@ -565,31 +540,25 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
         </div>
       </section>
 
-      {/* Module 7: Mega Mode: Zdania w kontekście */}
+      {/* Module 6: Падежи в контексте */}
       <section className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xs overflow-hidden transition-colors">
-        <div className="flex items-center justify-between gap-3 p-5 sm:p-6 pb-4">
-          <div>
-            <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-              Мега-режим: Падежи в контексте
-            </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Комплексный тренажер предложений с фильтром активных падежей
-            </p>
-          </div>
-
-          <span className="text-[11px] font-mono font-medium px-2 py-0.5 rounded border border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300">
-            Mega Mode
-          </span>
+        <div className="p-5 sm:p-6 pb-4">
+          <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            Падежи в контексте
+          </h2>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+            Подстановка верной формы слова в предложениях
+          </p>
         </div>
 
-        <div className="border-t border-zinc-100 dark:border-zinc-800/80 divide-y divide-zinc-100 dark:divide-zinc-800/80">
+        <div className="border-t border-zinc-100 dark:border-zinc-800/80">
           <button
             onClick={() => onNavigate('train-mega-mode')}
             className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
             <div>
               <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Тренировка в предложениях
+                Тренировка предложений
               </div>
               <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
                 Czekam na..., Nie ma..., Piję kawę z..., Mieszkam w...

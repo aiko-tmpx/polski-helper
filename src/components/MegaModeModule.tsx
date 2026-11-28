@@ -2,11 +2,8 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   ArrowLeft,
   Volume2,
-  CheckCircle2,
-  XCircle,
   ArrowRight,
   Info,
-  Check,
 } from 'lucide-react';
 import type { PolishCase, CaseSentenceItem } from '../types';
 import { MEGA_MODE_SENTENCES } from '../data/caseWords/megaModeSentences';
@@ -122,8 +119,16 @@ export const MegaModeModule: React.FC<MegaModeModuleProps> = ({
     return (
       <h1 className="text-xl sm:text-2xl font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight leading-relaxed">
         <span>{parts[0]}</span>
-        <span className="text-rose-600 dark:text-rose-400 border-b-2 border-rose-500/50 pb-0.5 mx-1 inline-block">
-          {isAnswered ? currentItem.correct : `[ ? (${currentItem.lemma}) ]`}
+        <span
+          className={`border-b-2 pb-0.5 mx-1 inline-block transition-colors ${
+            isAnswered
+              ? isCorrect
+                ? 'text-emerald-600 dark:text-emerald-400 border-emerald-500/60 font-semibold'
+                : 'text-rose-600 dark:text-rose-400 border-rose-500/60 font-semibold'
+              : 'text-rose-600 dark:text-rose-400 border-rose-500/50'
+          }`}
+        >
+          {isAnswered ? currentItem.correct : `[ ${currentItem.lemma} ]`}
         </span>
         <span>{parts[1]}</span>
       </h1>
@@ -148,40 +153,31 @@ export const MegaModeModule: React.FC<MegaModeModuleProps> = ({
       </div>
 
       {/* Case Selector Filter Chips */}
-      <div className="flex flex-col gap-2 p-3.5 rounded-xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-xs">
+      <div className="flex flex-col gap-2.5 p-3.5 rounded-xl bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-xs">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] uppercase tracking-wider font-semibold text-zinc-500 dark:text-zinc-400">
-            Активные падежи для тренировки:
+          <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            Падежи для тренировки:
           </span>
-          <span className="text-[11px] font-mono text-zinc-400">
-            {selectedCases.length} выбрано
+          <span className="text-xs font-mono text-zinc-400">
+            {selectedCases.length} из {AVAILABLE_CASES.length}
           </span>
         </div>
 
-        <div className="flex flex-wrap gap-2 pt-1">
+        <div className="flex flex-wrap gap-1.5">
           {AVAILABLE_CASES.map((caseItem) => {
             const isChecked = selectedCases.includes(caseItem.id);
             return (
               <button
                 key={caseItem.id}
                 onClick={() => handleToggleCase(caseItem.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all active:scale-95 ${
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all active:scale-95 ${
                   isChecked
-                    ? 'border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-300 font-semibold'
-                    : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/40 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300'
+                    ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 shadow-xs'
+                    : 'border-zinc-200 dark:border-zinc-800 bg-transparent text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800/50'
                 }`}
               >
-                <div
-                  className={`w-3.5 h-3.5 rounded flex items-center justify-center border transition-colors ${
-                    isChecked
-                      ? 'border-rose-600 bg-rose-600 text-white dark:border-rose-500 dark:bg-rose-500'
-                      : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800'
-                  }`}
-                >
-                  {isChecked && <Check className="w-2.5 h-2.5 stroke-[2.5]" />}
-                </div>
                 <span>{caseItem.label}</span>
-                <span className="text-[10px] opacity-70">({caseItem.russianName})</span>
+                <span className="text-[10px] ml-1 opacity-70">({caseItem.russianName})</span>
               </button>
             );
           })}
@@ -200,13 +196,13 @@ export const MegaModeModule: React.FC<MegaModeModuleProps> = ({
           }`}
         >
           <div className="flex items-center justify-between w-full mb-3">
-            <span className="text-[11px] uppercase tracking-wider font-medium text-zinc-400 dark:text-zinc-500">
-              Zdanie w kontekście (Вставьте верную форму)
+            <span className="text-xs text-zinc-400 dark:text-zinc-500">
+              Вставьте верную форму слова
             </span>
             <button
               onClick={() => speakPolish(fullSpokenText)}
               title="Прослушать предложение"
-              className="p-1 rounded text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+              className="p-1.5 rounded text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
             >
               <Volume2 className="w-4 h-4" strokeWidth={1.75} />
             </button>
@@ -225,41 +221,24 @@ export const MegaModeModule: React.FC<MegaModeModuleProps> = ({
           {/* Feedback & Detailed Post-Answer Trigger Analysis */}
           {isAnswered && (
             <div className="w-full flex flex-col items-center gap-3 animate-fadeIn">
-              <div
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border ${
-                  isCorrect
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                    : 'border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300'
-                }`}
-              >
-                {isCorrect ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.75} />
-                ) : (
-                  <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" strokeWidth={1.75} />
-                )}
-                <span>
-                  Правильный ответ: <span className="font-semibold">{currentItem.correct}</span>
-                </span>
-              </div>
-
               {/* Grammar Trigger Breakdown Card */}
               <div
-                className={`w-full text-left p-4 rounded-xl border-l-2 space-y-2 mt-1 text-xs sm:text-sm ${
+                className={`w-full text-left p-4 rounded-xl border-l-2 space-y-2 text-xs sm:text-sm ${
                   isCorrect
                     ? 'border-emerald-500/70 bg-emerald-500/5 dark:bg-emerald-500/10'
                     : 'border-rose-500/70 bg-rose-500/5 dark:bg-rose-500/10'
                 }`}
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-mono font-semibold border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100">
                     {currentItem.targetCaseLabel}
                   </span>
-                  <span className="px-2 py-0.5 rounded text-[11px] font-mono border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+                  <span className="text-xs text-zinc-500 dark:text-zinc-400 font-mono">
                     Триггер: {currentItem.triggerWord}
                   </span>
                 </div>
 
-                <div className="flex items-start gap-1.5 pt-1 text-zinc-700 dark:text-zinc-300">
+                <div className="flex items-start gap-1.5 pt-0.5 text-zinc-700 dark:text-zinc-300">
                   <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-zinc-400" strokeWidth={1.75} />
                   <p className="leading-relaxed font-normal">
                     {currentItem.triggerExplanation}
@@ -267,7 +246,7 @@ export const MegaModeModule: React.FC<MegaModeModuleProps> = ({
                 </div>
               </div>
 
-              <div className="mt-3 flex flex-col items-center gap-1">
+              <div className="mt-2 flex flex-col items-center gap-1">
                 <button
                   onClick={handleNext}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-white text-sm font-medium transition-colors shadow-xs active:scale-98"
