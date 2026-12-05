@@ -10,7 +10,6 @@ import {
   BookOpen,
   ArrowLeft,
   Info,
-  Sparkles,
 } from 'lucide-react';
 
 interface DopelniaczBlitzModuleProps {
@@ -226,7 +225,7 @@ export const DopelniaczBlitzModule: React.FC<DopelniaczBlitzModuleProps> = ({
               {/* Fleeting e Alert */}
               {currentWord.hasFleetingE && (
                 <div className="w-full p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs font-medium flex items-center gap-2 text-left">
-                  <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" strokeWidth={1.75} />
+                  <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" strokeWidth={1.75} />
                   <span>{currentWord.eRuchomeHint}</span>
                 </div>
               )}

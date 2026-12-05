@@ -1,26 +1,67 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy, useCallback } from 'react';
 import type { ScreenState } from './types';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './utils/supabase';
 import { Header } from './components/Header';
-import { AuthScreen } from './components/AuthScreen';
 import { MainMenuView } from './components/MainMenuView';
-import { DictionaryScreen } from './components/DictionaryScreen';
-import { SRSTrainer } from './components/SRSTrainer';
-import { GenderModule } from './components/GenderModule';
-import { PluralModule } from './components/PluralModule';
-import { VirileModule } from './components/VirileModule';
-import { BiernikModule } from './components/BiernikModule';
-import { DopelniaczBlitzModule } from './components/DopelniaczBlitzModule';
-import { DopelniaczModule } from './components/DopelniaczModule';
-import { DopelniaczPluralModule } from './components/DopelniaczPluralModule';
-import { NegationModule } from './components/NegationModule';
-import { MegaModeModule } from './components/MegaModeModule';
-import { FullscreenRules } from './components/FullscreenRules';
 import { type Theme, getInitialTheme, applyTheme } from './utils/theme';
 
+const AuthScreen = lazy(() => import('./components/AuthScreen').then((m) => ({ default: m.AuthScreen })));
+const DictionaryScreen = lazy(() => import('./components/DictionaryScreen').then((m) => ({ default: m.DictionaryScreen })));
+const SRSTrainer = lazy(() => import('./components/SRSTrainer').then((m) => ({ default: m.SRSTrainer })));
+const GenderModule = lazy(() => import('./components/GenderModule').then((m) => ({ default: m.GenderModule })));
+const PluralModule = lazy(() => import('./components/PluralModule').then((m) => ({ default: m.PluralModule })));
+const VirileModule = lazy(() => import('./components/VirileModule').then((m) => ({ default: m.VirileModule })));
+const BiernikModule = lazy(() => import('./components/BiernikModule').then((m) => ({ default: m.BiernikModule })));
+const DopelniaczBlitzModule = lazy(() => import('./components/DopelniaczBlitzModule').then((m) => ({ default: m.DopelniaczBlitzModule })));
+const DopelniaczModule = lazy(() => import('./components/DopelniaczModule').then((m) => ({ default: m.DopelniaczModule })));
+const DopelniaczPluralModule = lazy(() => import('./components/DopelniaczPluralModule').then((m) => ({ default: m.DopelniaczPluralModule })));
+const NegationModule = lazy(() => import('./components/NegationModule').then((m) => ({ default: m.NegationModule })));
+const MegaModeModule = lazy(() => import('./components/MegaModeModule').then((m) => ({ default: m.MegaModeModule })));
+const FullscreenRules = lazy(() => import('./components/FullscreenRules').then((m) => ({ default: m.FullscreenRules })));
+
+const VALID_SCREENS = new Set<ScreenState>([
+  'menu',
+  'dictionary',
+  'srs-trainer',
+  'auth',
+  'train-gender',
+  'train-plural-nouns',
+  'train-plural-adj',
+  'train-plural-phrases',
+  'train-virile-nouns',
+  'train-virile-adj',
+  'train-virile-phrases',
+  'train-biernik',
+  'train-biernik-nouns',
+  'train-biernik-adj',
+  'train-biernik-phrases',
+  'train-biernik-pronouns',
+  'train-dopelniacz-blitz',
+  'train-dopelniacz',
+  'train-dopelniacz-nouns',
+  'train-dopelniacz-adj',
+  'train-dopelniacz-phrases',
+  'train-dopelniacz-pronouns',
+  'train-dopelniacz-plural',
+  'train-negation',
+  'train-mega-mode',
+  'rules-gender',
+  'rules-plural',
+  'rules-virile',
+  'rules-biernik',
+  'rules-dopelniacz',
+  'rules-negation',
+]);
+
+function getScreenFromHash(): ScreenState {
+  if (typeof window === 'undefined') return 'menu';
+  const raw = window.location.hash.replace(/^#/, '') as ScreenState;
+  return VALID_SCREENS.has(raw) ? raw : 'menu';
+}
+
 export const App: React.FC = () => {
-  const [currentScreen, setCurrentScreen] = useState<ScreenState>('menu');
+  const [currentScreen, setCurrentScreen] = useState<ScreenState>(() => getScreenFromHash());
   const [previousScreen, setPreviousScreen] = useState<ScreenState>('menu');
   const [theme, setTheme] = useState<Theme>(() => getInitialTheme());
   const [user, setUser] = useState<User | null>(null);
@@ -31,6 +72,20 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     document.title = 'Polski Helper — Польская грамматика';
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = (e: PopStateEvent) => {
+      const next = (e.state?.screen as ScreenState) || getScreenFromHash();
+      const validNext = VALID_SCREENS.has(next) ? next : 'menu';
+      setCurrentScreen(validNext);
+      if (e.state?.previousScreen && VALID_SCREENS.has(e.state.previousScreen)) {
+        setPreviousScreen(e.state.previousScreen);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   // Listen for Supabase auth state changes
@@ -57,17 +112,24 @@ export const App: React.FC = () => {
     setUser(null);
   };
 
-  const navigateTo = (screen: ScreenState) => {
-    setPreviousScreen(currentScreen);
-    setCurrentScreen(screen);
-  };
+  const navigateTo = useCallback(
+    (screen: ScreenState) => {
+      if (screen === currentScreen) return;
+      const prev = currentScreen;
+      setPreviousScreen(prev);
+      setCurrentScreen(screen);
+      const nextUrl = screen === 'menu' ? window.location.pathname + window.location.search : `#${screen}`;
+      window.history.pushState({ screen, previousScreen: prev }, '', nextUrl);
+    },
+    [currentScreen]
+  );
 
   const handleCloseRules = () => {
-    setCurrentScreen(previousScreen);
+    navigateTo(previousScreen.startsWith('rules-') ? 'menu' : previousScreen);
   };
 
   const handleLogoClick = () => {
-    setCurrentScreen('menu');
+    navigateTo('menu');
   };
 
   return (
@@ -85,11 +147,18 @@ export const App: React.FC = () => {
       />
 
       <main className="flex-1 flex flex-col">
+        <Suspense
+          fallback={
+            <div className="w-full max-w-2xl mx-auto px-4 py-16 text-center text-xs text-zinc-400">
+              Загрузка...
+            </div>
+          }
+        >
         {/* 0. Dedicated Auth Screen */}
         {currentScreen === 'auth' && (
           <AuthScreen
-            onBackToMenu={() => setCurrentScreen('menu')}
-            onSuccess={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
+            onSuccess={() => navigateTo('menu')}
           />
         )}
 
@@ -103,7 +172,7 @@ export const App: React.FC = () => {
           <DictionaryScreen
             user={user}
             onNavigateToAuth={() => navigateTo('auth')}
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
           />
         )}
 
@@ -111,7 +180,7 @@ export const App: React.FC = () => {
         {currentScreen === 'srs-trainer' && (
           <SRSTrainer
             user={user}
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onNavigateToAuth={() => navigateTo('auth')}
           />
         )}
@@ -119,7 +188,7 @@ export const App: React.FC = () => {
         {/* 2. Gender Training */}
         {currentScreen === 'train-gender' && (
           <GenderModule
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-gender')}
           />
         )}
@@ -129,7 +198,7 @@ export const App: React.FC = () => {
           <PluralModule
             key="nouns"
             initialSubMode="nouns"
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-plural')}
           />
         )}
@@ -139,7 +208,7 @@ export const App: React.FC = () => {
           <PluralModule
             key="adjectives"
             initialSubMode="adjectives"
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-plural')}
           />
         )}
@@ -149,7 +218,7 @@ export const App: React.FC = () => {
           <PluralModule
             key="phrases"
             initialSubMode="phrases"
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-plural')}
           />
         )}
@@ -159,7 +228,7 @@ export const App: React.FC = () => {
           <VirileModule
             key="virile-nouns"
             initialSubMode="nouns"
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-virile')}
           />
         )}
@@ -169,7 +238,7 @@ export const App: React.FC = () => {
           <VirileModule
             key="virile-adjectives"
             initialSubMode="adjectives"
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-virile')}
           />
         )}
@@ -179,7 +248,7 @@ export const App: React.FC = () => {
           <VirileModule
             key="virile-phrases"
             initialSubMode="phrases"
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-virile')}
           />
         )}
@@ -189,7 +258,7 @@ export const App: React.FC = () => {
           <BiernikModule
             key="biernik-nouns"
             initialSubMode="nouns"
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-biernik')}
           />
         )}
@@ -198,7 +267,7 @@ export const App: React.FC = () => {
           <BiernikModule
             key="biernik-adj"
             initialSubMode="adjectives"
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-biernik')}
           />
         )}
@@ -207,7 +276,7 @@ export const App: React.FC = () => {
           <BiernikModule
             key="biernik-phrases"
             initialSubMode="phrases"
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-biernik')}
           />
         )}
@@ -216,7 +285,7 @@ export const App: React.FC = () => {
           <BiernikModule
             key="biernik-pronouns"
             initialSubMode="pronouns"
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-biernik')}
           />
         )}
@@ -224,7 +293,7 @@ export const App: React.FC = () => {
         {/* 6.4 Dopełniacz Blitz Training */}
         {currentScreen === 'train-dopelniacz-blitz' && (
           <DopelniaczBlitzModule
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-dopelniacz')}
           />
         )}
@@ -234,7 +303,7 @@ export const App: React.FC = () => {
           <DopelniaczModule
             key="dop-nouns"
             initialSubMode="nouns"
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-dopelniacz')}
           />
         )}
@@ -243,7 +312,7 @@ export const App: React.FC = () => {
           <DopelniaczModule
             key="dop-adj"
             initialSubMode="adjectives"
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-dopelniacz')}
           />
         )}
@@ -252,7 +321,7 @@ export const App: React.FC = () => {
           <DopelniaczModule
             key="dop-phrases"
             initialSubMode="phrases"
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-dopelniacz')}
           />
         )}
@@ -261,7 +330,7 @@ export const App: React.FC = () => {
           <DopelniaczModule
             key="dop-pronouns"
             initialSubMode="pronouns"
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-dopelniacz')}
           />
         )}
@@ -269,7 +338,7 @@ export const App: React.FC = () => {
         {/* 6.6 Transformation Trainer: Negacja (Biernik ➔ Dopełniacz) */}
         {currentScreen === 'train-negation' && (
           <NegationModule
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-dopelniacz')}
           />
         )}
@@ -277,7 +346,7 @@ export const App: React.FC = () => {
         {/* 6.7 Dopełniacz Plural Trainer (Liczba mnoga: -ów, -i, -y, ø) */}
         {currentScreen === 'train-dopelniacz-plural' && (
           <DopelniaczPluralModule
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
             onOpenRules={() => navigateTo('rules-dopelniacz')}
           />
         )}
@@ -285,7 +354,7 @@ export const App: React.FC = () => {
         {/* 6.8 Mega Mode: Context Sentence Trainer (Zdania w kontekście) */}
         {currentScreen === 'train-mega-mode' && (
           <MegaModeModule
-            onBackToMenu={() => setCurrentScreen('menu')}
+            onBackToMenu={() => navigateTo('menu')}
           />
         )}
 
@@ -328,6 +397,7 @@ export const App: React.FC = () => {
             onClose={handleCloseRules}
           />
         )}
+        </Suspense>
       </main>
     </div>
   );

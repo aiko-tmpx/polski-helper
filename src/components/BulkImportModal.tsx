@@ -191,20 +191,22 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn"
-      onClick={(e) => {
+      onMouseDown={(e) => {
         if (e.target === e.currentTarget && !isLoading) {
           onClose();
         }
       }}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bulk-import-title"
         className="w-full max-w-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 shadow-xl flex flex-col gap-4"
-        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
           <div>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            <h2 id="bulk-import-title" className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Массовый импорт слов
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
@@ -224,6 +226,7 @@ export const BulkImportModal: React.FC<BulkImportModalProps> = ({
         {/* Text Area */}
         <div>
           <textarea
+            aria-label="Список слов для импорта"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             placeholder={"kot - кот\npies - собака\nsamochód - автомобиль\nspotkanie - встреча"}

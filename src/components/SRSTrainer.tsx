@@ -25,6 +25,7 @@ export const SRSTrainer: React.FC<SRSTrainerProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPracticeAll, setIsPracticeAll] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
   const [hasPolishTts, setHasPolishTts] = useState(() => hasPolishVoice());
 
   // Detect genuine Polish voice support (handles async voice loading in Chromium)
@@ -49,6 +50,7 @@ export const SRSTrainer: React.FC<SRSTrainerProps> = ({
 
     const load = async () => {
       try {
+        setErrorMessage(null);
         let query = supabase
           .from('user_words')
           .select('*')
@@ -85,7 +87,13 @@ export const SRSTrainer: React.FC<SRSTrainerProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [user, isPracticeAll]);
+  }, [user, isPracticeAll, retryKey]);
+
+  const handleRetryLoad = () => {
+    setIsLoading(true);
+    setErrorMessage(null);
+    setRetryKey((k) => k + 1);
+  };
 
   const currentWord = queue[0];
 
@@ -283,6 +291,39 @@ export const SRSTrainer: React.FC<SRSTrainerProps> = ({
     );
   }
 
+  // Load error state (never mask a failed load as an empty queue)
+  if (errorMessage && queue.length === 0) {
+    return (
+      <div className="w-full max-w-xl mx-auto px-4 py-12 flex flex-col gap-6 animate-fadeIn">
+        <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
+          <button
+            onClick={onBackToMenu}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 transition-colors active:scale-98"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <span>В меню</span>
+          </button>
+        </div>
+
+        <div className="bg-white dark:bg-zinc-900/60 border border-rose-500/40 rounded-xl p-8 text-center flex flex-col items-center gap-3 shadow-xs">
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            Не удалось загрузить очередь
+          </h2>
+          <p className="text-xs text-rose-700 dark:text-rose-300 max-w-sm">
+            {errorMessage}
+          </p>
+          <button
+            onClick={handleRetryLoad}
+            className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-white text-xs font-medium transition-colors shadow-xs active:scale-98"
+          >
+            <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <span>Повторить</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   // Queue empty at start (no due words today)
   if (queue.length === 0 && initialCount === 0) {
     return (
@@ -360,55 +401,63 @@ export const SRSTrainer: React.FC<SRSTrainerProps> = ({
 
       {/* Flashcard Body */}
       <div
-        onClick={!isFlipped ? handleFlip : undefined}
-        className={`bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-8 sm:p-12 shadow-xs flex flex-col items-center justify-center text-center min-h-[260px] relative transition-all ${
-          !isFlipped ? 'cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-700' : ''
+        className={`bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-8 sm:p-12 shadow-xs flex flex-col items-center justify-center text-center min-h-[260px] relative transition-colors ${
+          !isFlipped ? 'hover:border-zinc-300 dark:hover:border-zinc-700' : ''
         }`}
       >
         {/* Audio Button (rendered strictly when Polish voice is supported) */}
         {hasPolishTts && (
           <button
             type="button"
-            onClick={(e) => {
-              e.stopPropagation();
+            onClick={() => {
               if (currentWord) speakPolish(currentWord.word);
             }}
             title="Прослушать произношение [R]"
-            className="absolute top-4 right-4 p-2 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            aria-label="Прослушать произношение"
+            className="absolute top-4 right-4 z-10 p-2 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
           >
             <Volume2 className="w-4 h-4" strokeWidth={1.75} />
           </button>
         )}
 
         {/* Front Side: Polish Word */}
-        <div className="w-full flex flex-col items-center">
-          <div className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 select-text">
-            {currentWord.word}
+        {!isFlipped ? (
+          <button
+            type="button"
+            onClick={handleFlip}
+            aria-label={`Показать перевод: ${currentWord.word}`}
+            className="w-full flex-1 flex flex-col items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
+          >
+            <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+              {currentWord.word}
+            </span>
+          </button>
+        ) : (
+          <div className="w-full flex flex-col items-center">
+            <div className="text-3xl sm:text-4xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 select-text">
+              {currentWord.word}
+            </div>
+
+            {/* Divider */}
+            <div className="w-12 h-px bg-zinc-200 dark:bg-zinc-800 my-4" />
+
+            {/* Back Side: Translation & Notes */}
+            <div className="text-xl sm:text-2xl font-semibold text-zinc-800 dark:text-zinc-200 select-text animate-fadeIn">
+              {currentWord.translation}
+            </div>
+
+            {currentWord.notes && (
+              <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-2 font-mono max-w-sm">
+                {currentWord.notes}
+              </div>
+            )}
+
+            {/* Interval metadata badge */}
+            <div className="mt-4 text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
+              Интервал: {currentWord.interval_days} дн. · Повторений: {currentWord.repetition_count}
+            </div>
           </div>
-
-          {isFlipped && (
-            <>
-              {/* Divider */}
-              <div className="w-12 h-px bg-zinc-200 dark:bg-zinc-800 my-4" />
-
-              {/* Back Side: Translation & Notes */}
-              <div className="text-xl sm:text-2xl font-semibold text-zinc-800 dark:text-zinc-200 select-text animate-fadeIn">
-                {currentWord.translation}
-              </div>
-
-              {currentWord.notes && (
-                <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-2 font-mono max-w-sm">
-                  {currentWord.notes}
-                </div>
-              )}
-
-              {/* Interval metadata badge */}
-              <div className="mt-4 text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
-                Интервал: {currentWord.interval_days} дн. · Повторений: {currentWord.repetition_count}
-              </div>
-            </>
-          )}
-        </div>
+        )}
       </div>
 
       {/* Bottom Controls */}

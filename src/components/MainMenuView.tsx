@@ -11,6 +11,8 @@ interface MainMenuViewProps {
 
 export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) => {
   const [reviewCount, setReviewCount] = useState<number | null>(null);
+  const [dueStatus, setDueStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
+  const [dueRetryKey, setDueRetryKey] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
@@ -26,11 +28,17 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
           .select('*', { count: 'exact', head: true })
           .lte('next_review_at', new Date().toISOString());
 
-        if (isMounted && !error && count !== null) {
-          setReviewCount(count);
+        if (!isMounted) return;
+        if (error || count === null) {
+          setDueStatus('error');
+          return;
         }
+        setReviewCount(count);
+        setDueStatus('loaded');
       } catch {
-        // Quiet fallback
+        if (isMounted) {
+          setDueStatus('error');
+        }
       }
     };
 
@@ -39,13 +47,46 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
     return () => {
       isMounted = false;
     };
-  }, [user]);
+  }, [user, dueRetryKey]);
+
+  const handleRetryDue = () => {
+    setDueStatus('loading');
+    setDueRetryKey((k) => k + 1);
+  };
 
   return (
     <div className="w-full max-w-2xl mx-auto px-4 py-8 sm:py-10 flex flex-col gap-6 animate-fadeIn">
       {/* 1. Daily Action / Review Banner */}
       {user ? (
-        reviewCount !== null && reviewCount > 0 ? (
+        dueStatus === 'loading' ? (
+          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 sm:p-5 flex items-center justify-between gap-4 shadow-xs">
+            <div>
+              <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                Словарь и повторение
+              </div>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                Проверка очереди на сегодня...
+              </p>
+            </div>
+          </div>
+        ) : dueStatus === 'error' ? (
+          <div className="bg-white dark:bg-zinc-900/60 border border-rose-500/40 rounded-xl p-4 sm:p-5 flex items-center justify-between gap-4 shadow-xs">
+            <div>
+              <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                Не удалось загрузить очередь
+              </div>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                Проверьте подключение и попробуйте снова.
+              </p>
+            </div>
+            <button
+              onClick={handleRetryDue}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 transition-colors shrink-0"
+            >
+              <span>Повторить</span>
+            </button>
+          </div>
+        ) : reviewCount !== null && reviewCount > 0 ? (
           <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 sm:p-5 flex items-center justify-between gap-4 shadow-xs">
             <div>
               <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
@@ -104,22 +145,14 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
           Грамматика
         </h1>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-          Тренажеры окончаний и грамматических форм польского языка
-        </p>
       </div>
 
       {/* Module 1: Rodzaj gramatyczny */}
       <section className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xs overflow-hidden transition-colors">
-        <div className="flex items-center justify-between gap-3 p-5 sm:p-6 pb-4">
-          <div>
-            <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-              Род в единственном числе
-            </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Определение рода: ten, ta, to
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4">
+          <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            Род в единственном числе
+          </h2>
 
           <button
             onClick={() => onNavigate('rules-gender')}
@@ -134,16 +167,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
         <div className="border-t border-zinc-100 dark:border-zinc-800/80 divide-y divide-zinc-100 dark:divide-zinc-800/80">
           <button
             onClick={() => onNavigate('train-gender')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Существительные
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                ten dom, ta kawa, to okno
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Существительные
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -154,15 +182,10 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
       {/* Module 2: Liczba mnoga */}
       <section className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xs overflow-hidden transition-colors">
-        <div className="flex items-center justify-between gap-3 p-5 sm:p-6 pb-4">
-          <div>
-            <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-              Множественное: вещи и женщины
-            </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Категория niemęskoosobowy (one / te)
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4">
+          <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            Множественное: вещи и женщины
+          </h2>
 
           <button
             onClick={() => onNavigate('rules-plural')}
@@ -177,16 +200,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
         <div className="border-t border-zinc-100 dark:border-zinc-800/80 divide-y divide-zinc-100 dark:divide-zinc-800/80">
           <button
             onClick={() => onNavigate('train-plural-nouns')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Существительные
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                okno → okna, kot → koty, ulica → ulice
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Существительные
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -195,16 +213,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
           <button
             onClick={() => onNavigate('train-plural-adj')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Прилагательные
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                nowy → nowe, drogi → drogie
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Прилагательные
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -213,16 +226,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
           <button
             onClick={() => onNavigate('train-plural-phrases')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Словосочетания
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                nowa szkoła → nowe szkoły
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Словосочетания
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -233,15 +241,10 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
       {/* Module 3: Rodzaj męskoosobowy */}
       <section className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xs overflow-hidden transition-colors">
-        <div className="flex items-center justify-between gap-3 p-5 sm:p-6 pb-4">
-          <div>
-            <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-              Множественное: мужчины (oni)
-            </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Категория męskoosobowy (oni / ci)
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4">
+          <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            Множественное: мужчины (oni)
+          </h2>
 
           <button
             onClick={() => onNavigate('rules-virile')}
@@ -256,16 +259,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
         <div className="border-t border-zinc-100 dark:border-zinc-800/80 divide-y divide-zinc-100 dark:divide-zinc-800/80">
           <button
             onClick={() => onNavigate('train-virile-nouns')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Существительные
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                student → studenci, Polak → Polacy, ojciec → ojcowie
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Существительные
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -274,16 +272,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
           <button
             onClick={() => onNavigate('train-virile-adj')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Прилагательные
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                polski → polscy, dobry → dobrzy, młody → młodzi
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Прилагательные
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -292,16 +285,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
           <button
             onClick={() => onNavigate('train-virile-phrases')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Словосочетания
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                dobry lekarz → dobrzy lekarze, młody student → młodzi studenci
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Словосочетания
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -312,15 +300,10 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
       {/* Module 4: Biernik (Accusative) */}
       <section className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xs overflow-hidden transition-colors">
-        <div className="flex items-center justify-between gap-3 p-5 sm:p-6 pb-4">
-          <div>
-            <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-              Винительный падеж (Biernik)
-            </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Прямой объект (kogo? co?) и предлоги направления
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4">
+          <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            Винительный падеж (Biernik)
+          </h2>
 
           <button
             onClick={() => onNavigate('rules-biernik')}
@@ -335,16 +318,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
         <div className="border-t border-zinc-100 dark:border-zinc-800/80 divide-y divide-zinc-100 dark:divide-zinc-800/80">
           <button
             onClick={() => onNavigate('train-biernik-nouns')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Существительные
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                kawę, psa, chleb, okno
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Существительные
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -353,16 +331,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
           <button
             onClick={() => onNavigate('train-biernik-adj')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Прилагательные
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                czarną, dobrego, nowy, zimne
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Прилагательные
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -371,16 +344,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
           <button
             onClick={() => onNavigate('train-biernik-phrases')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Словосочетания
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                czarną kawę, dobrego psa, nowy telefon
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Словосочетания
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -389,16 +357,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
           <button
             onClick={() => onNavigate('train-biernik-pronouns')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Местоимения
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                mnie, cię, go, ją, nas, was, ich
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Местоимения
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -409,15 +372,10 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
       {/* Module 5: Dopełniacz */}
       <section className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xs overflow-hidden transition-colors">
-        <div className="flex items-center justify-between gap-3 p-5 sm:p-6 pb-4">
-          <div>
-            <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
-              Родительный: Dopełniacz
-            </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              kogo? czego? (отрицание, отсутствие, мера, предлоги)
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4">
+          <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            Родительный: Dopełniacz
+          </h2>
 
           <button
             onClick={() => onNavigate('rules-dopelniacz')}
@@ -432,16 +390,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
         <div className="border-t border-zinc-100 dark:border-zinc-800/80 divide-y divide-zinc-100 dark:divide-zinc-800/80">
           <button
             onClick={() => onNavigate('train-dopelniacz-blitz')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Дрилл: -a czy -u (мужской род)
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                plasterek pomidora, karton soku, kubka (+ e ruchome)
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Дрилл: -a czy -u (мужской род)
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -450,16 +403,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
           <button
             onClick={() => onNavigate('train-dopelniacz-nouns')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Существительные (все роды)
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                kawy, babci, okna, sera, pomidora
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Существительные (все роды)
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -468,16 +416,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
           <button
             onClick={() => onNavigate('train-dopelniacz-adj')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Прилагательные
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                dobrej, nowej, zimnego, smacznego
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Прилагательные
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -486,16 +429,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
           <button
             onClick={() => onNavigate('train-dopelniacz-phrases')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Фразы и контекст
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                nie ma mleka, szklanka wody, do domu, bez cukru
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Фразы и контекст
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -504,16 +442,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
           <button
             onClick={() => onNavigate('train-dopelniacz-pronouns')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Местоимения
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                mnie, cię, go/niego, jej/niej, nas, ich/nich
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Местоимения
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -522,16 +455,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
           <button
             onClick={() => onNavigate('train-negation')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Отрицание (Biernik ➔ Dopełniacz)
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                Mam nowy samochód → Nie mam nowego samochodu
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Отрицание (Biernik ➔ Dopełniacz)
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -540,16 +468,11 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
           <button
             onClick={() => onNavigate('train-dopelniacz-plural')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Множественное число (-ów, -i, -y, ø)
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                dziesięć groszy, kilo jabłek, pięć muzeów, porcja frytek
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Множественное число (-ów, -i, -y, ø)
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}
@@ -560,28 +483,20 @@ export const MainMenuView: React.FC<MainMenuViewProps> = ({ onNavigate, user }) 
 
       {/* Module 6: Падежи в контексте */}
       <section className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xs overflow-hidden transition-colors">
-        <div className="p-5 sm:p-6 pb-4">
+        <div className="px-4 py-3.5 sm:px-5 sm:py-4">
           <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
             Падежи в контексте
           </h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Подстановка верной формы слова в предложениях
-          </p>
         </div>
 
         <div className="border-t border-zinc-100 dark:border-zinc-800/80">
           <button
             onClick={() => onNavigate('train-mega-mode')}
-            className="w-full flex items-center justify-between p-4 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
+            className="w-full flex items-center justify-between px-4 py-3 sm:px-5 text-left hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40 transition-colors group"
           >
-            <div>
-              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                Тренировка предложений
-              </div>
-              <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                Czekam na..., Nie ma..., Piję kawę z..., Mieszkam w...
-              </div>
-            </div>
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Тренировка предложений
+            </span>
             <ChevronRight
               className="w-4 h-4 text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0 ml-3"
               strokeWidth={1.75}

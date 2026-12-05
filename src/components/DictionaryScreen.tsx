@@ -25,6 +25,8 @@ export const DictionaryScreen: React.FC<DictionaryScreenProps> = ({
   const [newWord, setNewWord] = useState('');
   const [newTranslation, setNewTranslation] = useState('');
   const [isSubmittingNew, setIsSubmittingNew] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [nowTimestamp] = useState(() => Date.now());
 
@@ -37,6 +39,7 @@ export const DictionaryScreen: React.FC<DictionaryScreenProps> = ({
 
     try {
       setIsLoading(true);
+      setErrorMessage(null);
       const { data, error } = await supabase
         .from('user_words')
         .select('*')
@@ -60,6 +63,7 @@ export const DictionaryScreen: React.FC<DictionaryScreenProps> = ({
 
     const load = async () => {
       try {
+        setErrorMessage(null);
         const { data, error } = await supabase
           .from('user_words')
           .select('*')
@@ -89,12 +93,16 @@ export const DictionaryScreen: React.FC<DictionaryScreenProps> = ({
   }, [user]);
 
   const handleDeleteWord = async (id: string) => {
+    setDeletingId(id);
     try {
       const { error } = await supabase.from('user_words').delete().eq('id', id);
       if (error) throw error;
       setWords((prev) => prev.filter((w) => w.id !== id));
+      setConfirmDeleteId(null);
     } catch {
       setErrorMessage('Не удалось удалить слово');
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -178,6 +186,7 @@ export const DictionaryScreen: React.FC<DictionaryScreenProps> = ({
               onClick={onBackToMenu}
               className="p-1 rounded-md text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors mr-1 sm:hidden"
               title="Назад"
+              aria-label="Назад в меню"
             >
               <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
             </button>
@@ -188,9 +197,6 @@ export const DictionaryScreen: React.FC<DictionaryScreenProps> = ({
               {words.length} слов
             </span>
           </div>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-            База сохраненных слов для тренировок и повторения
-          </p>
         </div>
 
         {/* Action Controls */}
@@ -214,8 +220,15 @@ export const DictionaryScreen: React.FC<DictionaryScreenProps> = ({
 
       {/* Error display */}
       {errorMessage && (
-        <div className="p-3 rounded-lg border-l-2 border-rose-500 bg-rose-500/10 text-xs text-rose-800 dark:text-rose-300 leading-relaxed">
-          {errorMessage}
+        <div className="p-3 rounded-lg border-l-2 border-rose-500 bg-rose-500/10 text-xs text-rose-800 dark:text-rose-300 leading-relaxed flex items-center justify-between gap-3">
+          <span>{errorMessage}</span>
+          <button
+            type="button"
+            onClick={fetchWords}
+            className="px-2.5 py-1 rounded-md border border-rose-500/30 bg-white/70 dark:bg-zinc-900/70 hover:bg-white dark:hover:bg-zinc-900 text-xs font-medium text-rose-700 dark:text-rose-300 transition-colors shrink-0"
+          >
+            Повторить
+          </button>
         </div>
       )}
 
@@ -228,18 +241,20 @@ export const DictionaryScreen: React.FC<DictionaryScreenProps> = ({
           <input
             type="text"
             required
+            aria-label="Слово по-польски"
             placeholder="Слово по-польски"
             value={newWord}
             onChange={(e) => setNewWord(e.target.value)}
-            className="w-full sm:flex-1 px-3 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 transition-colors"
+            className="w-full sm:flex-1 px-3 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-500 focus:border-zinc-400 dark:focus:border-zinc-600 transition-colors"
           />
           <input
             type="text"
             required
+            aria-label="Перевод"
             placeholder="Перевод"
             value={newTranslation}
             onChange={(e) => setNewTranslation(e.target.value)}
-            className="w-full sm:flex-1 px-3 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 transition-colors"
+            className="w-full sm:flex-1 px-3 py-1.5 rounded-lg text-xs bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-500 focus:border-zinc-400 dark:focus:border-zinc-600 transition-colors"
           />
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
             <button
@@ -267,10 +282,11 @@ export const DictionaryScreen: React.FC<DictionaryScreenProps> = ({
           <Search className="absolute left-3 w-4 h-4 text-zinc-400 pointer-events-none" strokeWidth={1.75} />
           <input
             type="text"
+            aria-label="Поиск по слову или переводу"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Поиск по слову или переводу..."
-            className="w-full pl-9 pr-3 py-2 rounded-lg text-xs bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 transition-colors shadow-2xs"
+            className="w-full pl-9 pr-3 py-2 rounded-lg text-xs bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-500 focus:border-zinc-400 dark:focus:border-zinc-600 transition-colors shadow-2xs"
           />
         </div>
       )}
@@ -299,6 +315,7 @@ export const DictionaryScreen: React.FC<DictionaryScreenProps> = ({
                     <button
                       onClick={() => speakPolish(item.word)}
                       title="Прослушать произношение"
+                      aria-label={`Прослушать произношение: ${item.word}`}
                       className="p-1 rounded-md text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors shrink-0"
                     >
                       <Volume2 className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -324,13 +341,36 @@ export const DictionaryScreen: React.FC<DictionaryScreenProps> = ({
                       {isDueToday ? 'сегодня' : `${item.interval_days} дн.`}
                     </span>
 
-                    <button
-                      onClick={() => handleDeleteWord(item.id)}
-                      title="Удалить слово"
-                      className="p-1 rounded-md text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors opacity-70 group-hover:opacity-100"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
-                    </button>
+                    {confirmDeleteId === item.id ? (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteWord(item.id)}
+                          disabled={deletingId === item.id}
+                          className="px-2 py-0.5 rounded text-[11px] font-medium border border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors disabled:opacity-50"
+                        >
+                          {deletingId === item.id ? '...' : 'Удалить'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          disabled={deletingId === item.id}
+                          className="px-2 py-0.5 rounded text-[11px] text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors"
+                        >
+                          Отмена
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(item.id)}
+                        title="Удалить слово"
+                        aria-label={`Удалить слово ${item.word}`}
+                        className="p-1 rounded-md text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors opacity-70 group-hover:opacity-100"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -344,7 +384,7 @@ export const DictionaryScreen: React.FC<DictionaryScreenProps> = ({
       )}
 
       {/* Empty State */}
-      {!isLoading && words.length === 0 && (
+      {!isLoading && !errorMessage && words.length === 0 && (
         <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-8 sm:p-12 text-center flex flex-col items-center gap-3 shadow-xs">
           <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             В словаре пока нет слов
