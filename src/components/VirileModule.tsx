@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import type {
   VirileSubMode,
   VirileNounWord,
@@ -12,14 +12,14 @@ import {
 } from '../data/virileWords';
 import { speakPolish, playSuccessSound, playErrorSound } from '../utils/audio';
 import {
-  Volume2,
-  CheckCircle2,
-  XCircle,
-  ArrowRight,
-  BookOpen,
-  ArrowLeft,
-  Info,
-} from 'lucide-react';
+  DrillShell,
+  DrillCard,
+  DrillFeedback,
+  DrillOptionButton,
+  DrillSlot,
+  useDrillHotkeys,
+  type DrillTab,
+} from './drill';
 
 interface VirileModuleProps {
   initialSubMode?: VirileSubMode;
@@ -27,13 +27,13 @@ interface VirileModuleProps {
   onOpenRules: () => void;
 }
 
-const SUBMODES: { id: VirileSubMode; label: string }[] = [
+const SUBMODES: DrillTab<VirileSubMode>[] = [
   { id: 'nouns', label: 'Существительные' },
   { id: 'adjectives', label: 'Прилагательные' },
   { id: 'phrases', label: 'Словосочетания' },
 ];
 
-const NOUN_ENDING_OPTIONS: ('-i' | '-y' | '-e' | '-owie')[] = ['-i', '-y', '-e', '-owie'];
+const NOUN_ENDING_OPTIONS = ['-i', '-y', '-e', '-owie'] as const;
 
 export const VirileModule: React.FC<VirileModuleProps> = ({
   initialSubMode = 'nouns',
@@ -42,7 +42,7 @@ export const VirileModule: React.FC<VirileModuleProps> = ({
 }) => {
   const [subMode, setSubMode] = useState<VirileSubMode>(initialSubMode);
 
-  // --- 1. Nouns Submode State ---
+  // --- 1. Nouns ---
   const getRandomNoun = useCallback((excludeId?: string): VirileNounWord => {
     const pool = VIRILE_NOUNS_DATA.filter((w) => w.id !== excludeId);
     return pool[Math.floor(Math.random() * pool.length)] || VIRILE_NOUNS_DATA[0];
@@ -52,7 +52,7 @@ export const VirileModule: React.FC<VirileModuleProps> = ({
   const [isNounAnswered, setIsNounAnswered] = useState(false);
   const [isNounCorrect, setIsNounCorrect] = useState(false);
 
-  // --- 2. Adjectives Submode State ---
+  // --- 2. Adjectives ---
   const getRandomAdj = useCallback((excludeId?: string): VirileAdjectiveWord => {
     const pool = VIRILE_ADJECTIVES_DATA.filter((a) => a.id !== excludeId);
     return pool[Math.floor(Math.random() * pool.length)] || VIRILE_ADJECTIVES_DATA[0];
@@ -62,7 +62,7 @@ export const VirileModule: React.FC<VirileModuleProps> = ({
   const [isAdjAnswered, setIsAdjAnswered] = useState(false);
   const [isAdjCorrect, setIsAdjCorrect] = useState(false);
 
-  // --- 3. Phrases Submode State (Mix Mode) ---
+  // --- 3. Phrases ---
   const getRandomPhrase = useCallback((excludeId?: string): VirilePhraseItem => {
     const pool = VIRILE_PHRASES_DATA.filter((p) => p.id !== excludeId);
     return pool[Math.floor(Math.random() * pool.length)] || VIRILE_PHRASES_DATA[0];
@@ -73,7 +73,6 @@ export const VirileModule: React.FC<VirileModuleProps> = ({
   const [isPhraseAnswered, setIsPhraseAnswered] = useState(false);
   const [isPhraseCorrect, setIsPhraseCorrect] = useState(false);
 
-  // --- Next Handlers ---
   const handleNextNoun = useCallback(() => {
     setIsNounAnswered(false);
     setSelectedNounEnding(null);
@@ -93,7 +92,6 @@ export const VirileModule: React.FC<VirileModuleProps> = ({
     setCurrentPhrase(getRandomPhrase(currentPhrase.id));
   }, [currentPhrase.id, getRandomPhrase]);
 
-  // --- Answer Handlers ---
   const handleSelectNounEnding = useCallback(
     (ending: '-i' | '-y' | '-e' | '-owie') => {
       if (isNounAnswered) return;
@@ -101,11 +99,8 @@ export const VirileModule: React.FC<VirileModuleProps> = ({
       setSelectedNounEnding(ending);
       setIsNounAnswered(true);
       setIsNounCorrect(correct);
-      if (correct) {
-        playSuccessSound();
-      } else {
-        playErrorSound();
-      }
+      if (correct) playSuccessSound();
+      else playErrorSound();
     },
     [isNounAnswered, currentNoun]
   );
@@ -117,11 +112,8 @@ export const VirileModule: React.FC<VirileModuleProps> = ({
       setSelectedAdjOption(option);
       setIsAdjAnswered(true);
       setIsAdjCorrect(correct);
-      if (correct) {
-        playSuccessSound();
-      } else {
-        playErrorSound();
-      }
+      if (correct) playSuccessSound();
+      else playErrorSound();
     },
     [isAdjAnswered, currentAdj]
   );
@@ -160,572 +152,336 @@ export const VirileModule: React.FC<VirileModuleProps> = ({
     [isPhraseAnswered, phraseAdjPick, currentPhrase]
   );
 
-  // --- Keyboard Navigation ---
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (subMode === 'nouns') {
-        if (isNounAnswered) {
-          if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
-            e.preventDefault();
-            handleNextNoun();
-          }
-          return;
-        }
-        if (e.key === '1') handleSelectNounEnding('-i');
-        if (e.key === '2') handleSelectNounEnding('-y');
-        if (e.key === '3') handleSelectNounEnding('-e');
-        if (e.key === '4') handleSelectNounEnding('-owie');
-      } else if (subMode === 'adjectives') {
-        if (isAdjAnswered) {
-          if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
-            e.preventDefault();
-            handleNextAdj();
-          }
-          return;
-        }
-        const num = parseInt(e.key, 10);
-        if (num >= 1 && num <= currentAdj.options.length) {
-          handleSelectAdjOption(currentAdj.options[num - 1]);
-        }
-      } else if (subMode === 'phrases') {
-        if (isPhraseAnswered) {
-          if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
-            e.preventDefault();
-            handleNextPhrase();
-          }
-          return;
-        }
-        const num = parseInt(e.key, 10);
-        if (!phraseAdjPick) {
-          if (num >= 1 && num <= currentPhrase.adjOptions.length) {
-            handlePhraseAdjClick(currentPhrase.adjOptions[num - 1]);
-          }
-        } else if (!phraseNounPick) {
-          if (e.key === '1') handlePhraseNounClick('-i');
-          if (e.key === '2') handlePhraseNounClick('-y');
-          if (e.key === '3') handlePhraseNounClick('-e');
-          if (e.key === '4') handlePhraseNounClick('-owie');
-        }
-      }
-    };
+  const activePhraseStep = !phraseAdjPick ? 1 : !phraseNounPick ? 2 : null;
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+  const isCurrentAnswered =
+    subMode === 'nouns'
+      ? isNounAnswered
+      : subMode === 'adjectives'
+      ? isAdjAnswered
+      : isPhraseAnswered;
+
+  const currentOptionCount =
+    subMode === 'nouns'
+      ? NOUN_ENDING_OPTIONS.length
+      : subMode === 'adjectives'
+      ? currentAdj.options.length
+      : activePhraseStep === 1
+      ? currentPhrase.adjOptions.length
+      : activePhraseStep === 2
+      ? NOUN_ENDING_OPTIONS.length
+      : 0;
+
+  const handleSpeak = useCallback(() => {
+    if (subMode === 'nouns') {
+      speakPolish(isNounAnswered ? currentNoun.plural : currentNoun.singular);
+    } else if (subMode === 'adjectives') {
+      speakPolish(isAdjAnswered ? currentAdj.plural : currentAdj.singular);
+    } else {
+      speakPolish(
+        isPhraseAnswered
+          ? currentPhrase.fullPlural
+          : `${currentPhrase.adjSingular} ${currentPhrase.nounSingular}`
+      );
+    }
   }, [
     subMode,
     isNounAnswered,
+    currentNoun,
     isAdjAnswered,
+    currentAdj,
     isPhraseAnswered,
-    phraseAdjPick,
-    phraseNounPick,
-    handleNextNoun,
-    handleNextAdj,
-    handleNextPhrase,
-    handleSelectNounEnding,
-    handleSelectAdjOption,
-    handlePhraseAdjClick,
-    handlePhraseNounClick,
-    currentAdj.options,
-    currentPhrase.adjOptions,
+    currentPhrase,
   ]);
 
+  const handleNext = useCallback(() => {
+    if (subMode === 'nouns') handleNextNoun();
+    else if (subMode === 'adjectives') handleNextAdj();
+    else handleNextPhrase();
+  }, [subMode, handleNextNoun, handleNextAdj, handleNextPhrase]);
+
+  const handleSelectByIndex = useCallback(
+    (idx: number) => {
+      if (subMode === 'nouns') {
+        const ending = NOUN_ENDING_OPTIONS[idx];
+        if (ending) handleSelectNounEnding(ending);
+      } else if (subMode === 'adjectives') {
+        const opt = currentAdj.options[idx];
+        if (opt) handleSelectAdjOption(opt);
+      } else if (activePhraseStep === 1) {
+        const opt = currentPhrase.adjOptions[idx];
+        if (opt) handlePhraseAdjClick(opt);
+      } else if (activePhraseStep === 2) {
+        const ending = NOUN_ENDING_OPTIONS[idx];
+        if (ending) handlePhraseNounClick(ending);
+      }
+    },
+    [
+      subMode,
+      activePhraseStep,
+      currentAdj.options,
+      currentPhrase.adjOptions,
+      handleSelectNounEnding,
+      handleSelectAdjOption,
+      handlePhraseAdjClick,
+      handlePhraseNounClick,
+    ]
+  );
+
+  useDrillHotkeys({
+    isAnswered: isCurrentAnswered,
+    optionCount: currentOptionCount,
+    onSelectIndex: handleSelectByIndex,
+    onNext: handleNext,
+    onSpeak: handleSpeak,
+  });
+
   return (
-    <div className="w-full max-w-xl mx-auto px-4 py-6 flex flex-col gap-6 animate-fadeIn">
-      {/* Top Navigation */}
-      <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
-        <button
-          onClick={onBackToMenu}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 transition-colors active:scale-95"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
-          <span>В меню</span>
-        </button>
-
-        <button
-          onClick={onOpenRules}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 transition-colors active:scale-95"
-        >
-          <BookOpen className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" strokeWidth={1.75} />
-          <span>Правило</span>
-        </button>
-      </div>
-
-      {/* Submode Switcher Tabs */}
-      <div className="grid grid-cols-3 p-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-medium">
-        {SUBMODES.map((item) => (
-          <button
-            key={item.id}
-            onClick={() => setSubMode(item.id)}
-            className={`py-1.5 px-2 rounded-md transition-all text-center ${
-              subMode === item.id
-                ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs font-semibold'
-                : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      {/* ========================================================= */}
-      {/* 1. NOUNS SUBMODE */}
-      {/* ========================================================= */}
+    <DrillShell
+      title="Множественное: мужчины (oni)"
+      onBackToMenu={onBackToMenu}
+      onOpenRules={onOpenRules}
+      tabs={SUBMODES}
+      activeTab={subMode}
+      onTabChange={setSubMode}
+    >
       {subMode === 'nouns' && (
-        <div className="flex flex-col gap-5">
-          <div
-            className={`bg-white dark:bg-zinc-900/60 border rounded-2xl p-6 sm:p-8 flex flex-col items-center text-center transition-colors ${
-              isNounAnswered
-                ? isNounCorrect
-                  ? 'border-emerald-500/40 dark:border-emerald-500/30'
-                  : 'border-rose-500/40 dark:border-rose-500/30'
-                : 'border-zinc-200 dark:border-zinc-800'
-            }`}
-          >
-            <span className="text-[11px] uppercase tracking-wider font-medium text-zinc-400 dark:text-zinc-500 mb-2">
-              Существительное (oni / ci)
-            </span>
+        <>
+          <DrillCard
+            isAnswered={isNounAnswered}
+            isCorrect={isNounCorrect}
+            prompt={currentNoun.singular}
+            translation={currentNoun.translation}
+            onSpeak={handleSpeak}
+            feedback={
+              isNounAnswered ? (
+                <DrillFeedback
+                  isCorrect={isNounCorrect}
+                  resultSummary={
+                    <>
+                      {currentNoun.singular} →{' '}
+                      <span className="font-semibold">{currentNoun.plural}</span>
+                    </>
+                  }
+                  resultMeta={currentNoun.alternation || currentNoun.correctEnding}
+                  explanation={currentNoun.detail}
+                  onOpenRules={onOpenRules}
+                  onNext={handleNextNoun}
+                />
+              ) : undefined
+            }
+          />
 
-            {/* Word + Audio */}
-            <div className="flex items-center justify-center gap-2.5 mb-1.5">
-              <h1 className="text-3xl sm:text-4xl font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight">
-                {currentNoun.singular}
-              </h1>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  speakPolish(currentNoun.singular);
-                }}
-                title="Прослушать произношение"
-                className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-              >
-                <Volume2 className="w-4 h-4" strokeWidth={1.75} />
-              </button>
-            </div>
-
-            {/* Translation */}
-            <p className="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 mb-6">
-              {currentNoun.translation}
-            </p>
-
-            {/* Feedback State */}
-            {isNounAnswered && (
-              <div className="w-full flex flex-col items-center gap-3 animate-fadeIn">
-                <div
-                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border ${
-                    isNounCorrect
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                      : 'border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300'
-                  }`}
-                >
-                  {isNounCorrect ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.75} />
-                  ) : (
-                    <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" strokeWidth={1.75} />
-                  )}
-                  <span>
-                    {currentNoun.singular} →{' '}
-                    <span className="font-semibold">{currentNoun.plural}</span>
-                  </span>
-                  {currentNoun.alternation && (
-                    <span className="text-xs font-mono opacity-80 pl-1 border-l border-current">
-                      {currentNoun.alternation}
-                    </span>
-                  )}
-                </div>
-
-                {!isNounCorrect && (
-                  <div className="w-full text-left p-3.5 rounded-r-lg border-l-2 border-rose-500/70 bg-rose-500/5 dark:bg-rose-500/10 space-y-1.5 mt-1">
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-rose-700 dark:text-rose-300">
-                      <Info className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                      <span>Правило</span>
-                    </div>
-                    <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed font-normal">
-                      {currentNoun.detail}
-                    </p>
-                    <div className="pt-0.5">
-                      <button
-                        onClick={onOpenRules}
-                        className="text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 underline transition-colors"
-                      >
-                        Посмотреть полное правило →
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                <div className="mt-3 flex flex-col items-center gap-1">
-                  <button
-                    onClick={handleNextNoun}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-white text-sm font-medium transition-colors shadow-xs active:scale-98"
-                  >
-                    <span>Дальше</span>
-                    <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
-                  </button>
-                  <span className="text-[11px] text-zinc-400 dark:text-zinc-500 font-mono">
-                    Пробел или Enter
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* 4 Ending buttons */}
           <div className="grid grid-cols-4 gap-2.5">
             {NOUN_ENDING_OPTIONS.map((ending, index) => {
               const isSelected = selectedNounEnding === ending;
               const isRight = currentNoun.correctEnding === ending;
 
-              let btnState =
-                'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-900 dark:text-zinc-100';
-
-              if (isNounAnswered) {
-                if (isRight) {
-                  btnState =
-                    'border-emerald-500/60 bg-emerald-500/10 text-emerald-950 dark:text-emerald-200';
-                } else if (isSelected && !isNounCorrect) {
-                  btnState =
-                    'border-rose-500/60 bg-rose-500/10 text-rose-950 dark:text-rose-200';
-                } else {
-                  btnState =
-                    'border-zinc-200 dark:border-zinc-800 text-zinc-400 dark:text-zinc-600 opacity-40';
-                }
-              }
-
               return (
-                <button
+                <DrillOptionButton
                   key={ending}
-                  onClick={() => handleSelectNounEnding(ending)}
+                  variant="tile"
+                  label={ending}
+                  hotkey={index + 1}
                   disabled={isNounAnswered}
-                  className={`relative flex flex-col items-center justify-center py-5 sm:py-6 px-2 rounded-xl border transition-all text-center focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 active:scale-[0.98] ${btnState}`}
-                >
-                  <kbd className="absolute top-2.5 right-2.5 min-w-[20px] h-5 flex items-center justify-center px-1.5 text-xs font-mono font-medium rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shadow-xs select-none">
-                    {index + 1}
-                  </kbd>
-                  <span className="text-xl sm:text-2xl font-semibold tracking-tight">{ending}</span>
-                </button>
+                  isRight={isNounAnswered && isRight}
+                  isWrongPicked={isNounAnswered && isSelected && !isNounCorrect}
+                  isDimmed={isNounAnswered && !isRight && !isSelected}
+                  onClick={() => handleSelectNounEnding(ending)}
+                />
               );
             })}
           </div>
-        </div>
+        </>
       )}
 
-      {/* ========================================================= */}
-      {/* 2. ADJECTIVES SUBMODE (JACY?) */}
-      {/* ========================================================= */}
       {subMode === 'adjectives' && (
-        <div className="flex flex-col gap-5">
-          <div
-            className={`bg-white dark:bg-zinc-900/60 border rounded-2xl p-6 sm:p-8 flex flex-col items-center text-center transition-colors ${
-              isAdjAnswered
-                ? isAdjCorrect
-                  ? 'border-emerald-500/40 dark:border-emerald-500/30'
-                  : 'border-rose-500/40 dark:border-rose-500/30'
-                : 'border-zinc-200 dark:border-zinc-800'
-            }`}
-          >
-            <span className="text-[11px] uppercase tracking-wider font-medium text-zinc-400 dark:text-zinc-500 mb-2">
-              Прилагательное мужсколичностное (Jacy? — oni)
-            </span>
+        <>
+          <DrillCard
+            isAnswered={isAdjAnswered}
+            isCorrect={isAdjCorrect}
+            prompt={currentAdj.singular}
+            translation={currentAdj.translation}
+            onSpeak={handleSpeak}
+            feedback={
+              isAdjAnswered ? (
+                <DrillFeedback
+                  isCorrect={isAdjCorrect}
+                  resultSummary={
+                    <>
+                      {currentAdj.singular} →{' '}
+                      <span className="font-semibold">{currentAdj.plural}</span>
+                    </>
+                  }
+                  resultMeta={currentAdj.alternation}
+                  explanationTitle="Чередование"
+                  explanation={currentAdj.ruleExplanation}
+                  onOpenRules={onOpenRules}
+                  onNext={handleNextAdj}
+                />
+              ) : undefined
+            }
+          />
 
-            {/* Word + Audio */}
-            <div className="flex items-center justify-center gap-2.5 mb-1.5">
-              <h1 className="text-3xl sm:text-4xl font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight">
-                {currentAdj.singular}
-              </h1>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  speakPolish(isAdjAnswered ? currentAdj.plural : currentAdj.singular);
-                }}
-                title="Прослушать произношение"
-                className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-              >
-                <Volume2 className="w-4 h-4" strokeWidth={1.75} />
-              </button>
-            </div>
-
-            {/* Translation */}
-            <p className="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 mb-6">
-              {currentAdj.translation}
-            </p>
-
-            {/* Feedback State */}
-            {isAdjAnswered && (
-              <div className="w-full flex flex-col items-center gap-3 animate-fadeIn">
-                <div
-                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border ${
-                    isAdjCorrect
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                      : 'border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300'
-                  }`}
-                >
-                  {isAdjCorrect ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.75} />
-                  ) : (
-                    <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" strokeWidth={1.75} />
-                  )}
-                  <span>
-                    {currentAdj.singular} →{' '}
-                    <span className="font-semibold">{currentAdj.plural}</span>
-                  </span>
-                  <span className="text-xs font-mono opacity-80 pl-1 border-l border-current">
-                    {currentAdj.alternation}
-                  </span>
-                </div>
-
-                {!isAdjCorrect && (
-                  <div className="w-full text-left p-3.5 rounded-r-lg border-l-2 border-rose-500/70 bg-rose-500/5 dark:bg-rose-500/10 space-y-1.5 mt-1">
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-rose-700 dark:text-rose-300">
-                      <Info className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                      <span>Чередование</span>
-                    </div>
-                    <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed font-normal">
-                      {currentAdj.ruleExplanation}
-                    </p>
-                  </div>
-                )}
-
-                <div className="mt-3 flex flex-col items-center gap-1">
-                  <button
-                    onClick={handleNextAdj}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-white text-sm font-medium transition-colors shadow-xs active:scale-98"
-                  >
-                    <span>Дальше</span>
-                    <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
-                  </button>
-                  <span className="text-[11px] text-zinc-400 dark:text-zinc-500 font-mono">
-                    Пробел или Enter
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* 4 Options Grid */}
           <div className="grid grid-cols-2 gap-3">
             {currentAdj.options.map((option, index) => {
               const isSelected = selectedAdjOption === option;
               const isRight = currentAdj.plural === option;
 
-              let btnState =
-                'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-900 dark:text-zinc-100';
-
-              if (isAdjAnswered) {
-                if (isRight) {
-                  btnState =
-                    'border-emerald-500/60 bg-emerald-500/10 text-emerald-950 dark:text-emerald-200';
-                } else if (isSelected && !isAdjCorrect) {
-                  btnState =
-                    'border-rose-500/60 bg-rose-500/10 text-rose-950 dark:text-rose-200';
-                } else {
-                  btnState =
-                    'border-zinc-200 dark:border-zinc-800 text-zinc-400 dark:text-zinc-600 opacity-40';
-                }
-              }
-
               return (
-                <button
+                <DrillOptionButton
                   key={option}
-                  onClick={() => handleSelectAdjOption(option)}
+                  label={option}
+                  hotkey={index + 1}
                   disabled={isAdjAnswered}
-                  className={`relative flex items-center justify-between p-4 rounded-xl border transition-all text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 active:scale-[0.98] ${btnState}`}
-                >
-                  <span className="text-base sm:text-lg font-semibold tracking-tight">{option}</span>
-                  <kbd className="min-w-[20px] h-5 flex items-center justify-center px-1.5 text-xs font-mono font-medium rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shadow-xs select-none">
-                    {index + 1}
-                  </kbd>
-                </button>
+                  isRight={isAdjAnswered && isRight}
+                  isWrongPicked={isAdjAnswered && isSelected && !isAdjCorrect}
+                  isDimmed={isAdjAnswered && !isRight && !isSelected}
+                  onClick={() => handleSelectAdjOption(option)}
+                />
               );
             })}
           </div>
-        </div>
+        </>
       )}
 
-      {/* ========================================================= */}
-      {/* 3. PHRASES SUBMODE (MIX MODE) */}
-      {/* ========================================================= */}
       {subMode === 'phrases' && (
-        <div className="flex flex-col gap-5">
-          <div
-            className={`bg-white dark:bg-zinc-900/60 border rounded-2xl p-6 sm:p-8 flex flex-col items-center text-center transition-colors ${
-              isPhraseAnswered
-                ? isPhraseCorrect
-                  ? 'border-emerald-500/40 dark:border-emerald-500/30'
-                  : 'border-rose-500/40 dark:border-rose-500/30'
-                : 'border-zinc-200 dark:border-zinc-800'
-            }`}
-          >
-            <span className="text-[11px] uppercase tracking-wider font-medium text-zinc-400 dark:text-zinc-500 mb-2">
-              Словосочетание (прилагательное + существительное)
-            </span>
-
-            {/* Word + Audio */}
-            <div className="flex items-center justify-center gap-2.5 mb-1.5">
-              <h1 className="text-2xl sm:text-3xl font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight">
-                {currentPhrase.adjSingular} {currentPhrase.nounSingular}
-              </h1>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  speakPolish(
-                    isPhraseAnswered
-                      ? currentPhrase.fullPlural
-                      : `${currentPhrase.adjSingular} ${currentPhrase.nounSingular}`
-                  );
-                }}
-                title="Прослушать произношение"
-                className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-              >
-                <Volume2 className="w-4 h-4" strokeWidth={1.75} />
-              </button>
-            </div>
-
-            {/* Translation */}
-            <p className="text-sm sm:text-base text-zinc-500 dark:text-zinc-400 mb-6">
-              {currentPhrase.translation}
-            </p>
-
-            {/* Feedback State */}
-            {isPhraseAnswered && (
-              <div className="w-full flex flex-col items-center gap-3 animate-fadeIn">
-                <div
-                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border ${
-                    isPhraseCorrect
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                      : 'border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300'
-                  }`}
-                >
-                  {isPhraseCorrect ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.75} />
-                  ) : (
-                    <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" strokeWidth={1.75} />
-                  )}
-                  <span>{currentPhrase.fullPlural}</span>
-                </div>
-
-                {!isPhraseCorrect && (
-                  <div className="w-full text-left p-3.5 rounded-r-lg border-l-2 border-rose-500/70 bg-rose-500/5 dark:bg-rose-500/10 space-y-1.5 mt-1 text-xs sm:text-sm">
-                    <div>
-                      <span className="font-semibold text-zinc-900 dark:text-zinc-100">Прилагательное: </span>
-                      <span className="text-zinc-700 dark:text-zinc-300">{currentPhrase.adjExplanation}</span>
-                    </div>
-                    <div>
-                      <span className="font-semibold text-zinc-900 dark:text-zinc-100">Существительное: </span>
-                      <span className="text-zinc-700 dark:text-zinc-300">{currentPhrase.nounExplanation}</span>
-                    </div>
-                  </div>
-                )}
-
-                <div className="mt-3 flex flex-col items-center gap-1">
-                  <button
-                    onClick={handleNextPhrase}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-white text-sm font-medium transition-colors shadow-xs active:scale-98"
-                  >
-                    <span>Дальше</span>
-                    <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
-                  </button>
-                  <span className="text-[11px] text-zinc-400 dark:text-zinc-500 font-mono">
-                    Пробел или Enter
-                  </span>
-                </div>
+        <>
+          <DrillCard
+            isAnswered={isPhraseAnswered}
+            isCorrect={isPhraseCorrect}
+            topSlot={
+              <div className="flex items-baseline justify-center gap-2 pb-3.5 border-b border-zinc-100 dark:border-zinc-800/80 text-sm">
+                <span className="text-xs text-zinc-400 dark:text-zinc-500">Ед. число:</span>
+                <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                  {currentPhrase.adjSingular} {currentPhrase.nounSingular}
+                </span>
               </div>
-            )}
-          </div>
+            }
+            prompt={
+              isPhraseAnswered ? (
+                <>
+                  <span>oni: </span>
+                  <DrillSlot isAnswered isCorrect={isPhraseCorrect}>
+                    {currentPhrase.fullPlural}
+                  </DrillSlot>
+                </>
+              ) : (
+                <>
+                  <span>oni: </span>
+                  <DrillSlot isFilled={Boolean(phraseAdjPick)}>
+                    {phraseAdjPick ?? '___'}
+                  </DrillSlot>
+                  <span> </span>
+                  <DrillSlot isFilled={Boolean(phraseNounPick)}>
+                    {phraseNounPick
+                      ? `${currentPhrase.nounSingular} (${phraseNounPick})`
+                      : '___'}
+                  </DrillSlot>
+                </>
+              )
+            }
+            translation={currentPhrase.translation}
+            onSpeak={handleSpeak}
+            feedback={
+              isPhraseAnswered ? (
+                <DrillFeedback
+                  isCorrect={isPhraseCorrect}
+                  resultSummary={currentPhrase.fullPlural}
+                  explanationTitle="Мужсколичностная форма (oni)"
+                  explanation={
+                    <div className="space-y-1">
+                      <div>
+                        <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                          Прилагательное:{' '}
+                        </span>
+                        <span>{currentPhrase.adjExplanation}</span>
+                      </div>
+                      <div>
+                        <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                          Существительное:{' '}
+                        </span>
+                        <span>{currentPhrase.nounExplanation}</span>
+                      </div>
+                    </div>
+                  }
+                  onOpenRules={onOpenRules}
+                  onNext={handleNextPhrase}
+                />
+              ) : undefined
+            }
+          />
 
-          {/* Dual Pickers */}
-          <div className="space-y-3">
-            {/* Pick 1: Adjective */}
-            <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3.5">
-              <div className="flex justify-between items-center text-xs text-zinc-500 dark:text-zinc-400 mb-2 font-medium">
-                <span>1. Прилагательное ({currentPhrase.adjSingular}):</span>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <div className="flex justify-between items-center text-xs text-zinc-500 dark:text-zinc-400 font-medium px-0.5">
+                <span>1. Прилагательное ({currentPhrase.adjSingular})</span>
                 {phraseAdjPick && (
-                  <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">{phraseAdjPick}</span>
+                  <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                    {phraseAdjPick}
+                  </span>
                 )}
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 {currentPhrase.adjOptions.map((opt, index) => {
                   const isPicked = phraseAdjPick === opt;
-                  let style =
-                    'bg-zinc-50 dark:bg-zinc-800/60 text-zinc-900 dark:text-zinc-100 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800';
-
-                  if (isPhraseAnswered) {
-                    if (opt === currentPhrase.adjPlural) {
-                      style = 'border-emerald-500/60 bg-emerald-500/10 text-emerald-950 dark:text-emerald-200';
-                    } else if (isPicked) {
-                      style = 'border-rose-500/60 bg-rose-500/10 text-rose-950 dark:text-rose-200';
-                    } else {
-                      style = 'opacity-30 border-zinc-200 dark:border-zinc-800';
-                    }
-                  } else if (isPicked) {
-                    style = 'border-zinc-900 dark:border-zinc-100 bg-zinc-200 dark:bg-zinc-700 font-semibold';
-                  }
+                  const isRight = opt === currentPhrase.adjPlural;
 
                   return (
-                    <button
+                    <DrillOptionButton
                       key={opt}
-                      onClick={() => handlePhraseAdjClick(opt)}
+                      label={opt}
+                      hotkey={activePhraseStep === 1 ? index + 1 : undefined}
                       disabled={isPhraseAnswered}
-                      className={`relative flex items-center justify-between py-2.5 px-3 rounded-lg border text-sm transition-all ${style}`}
-                    >
-                      <span>{opt}</span>
-                      {!phraseAdjPick && (
-                        <kbd className="min-w-[18px] h-4 flex items-center justify-center px-1 text-[10px] font-mono rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
-                          {index + 1}
-                        </kbd>
-                      )}
-                    </button>
+                      isPicked={!isPhraseAnswered && isPicked}
+                      isRight={isPhraseAnswered && isRight}
+                      isWrongPicked={isPhraseAnswered && isPicked && !isRight}
+                      isDimmed={isPhraseAnswered && !isRight && !isPicked}
+                      onClick={() => handlePhraseAdjClick(opt)}
+                    />
                   );
                 })}
               </div>
             </div>
 
-            {/* Pick 2: Noun Ending */}
-            <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3.5">
-              <div className="flex justify-between items-center text-xs text-zinc-500 dark:text-zinc-400 mb-2 font-medium">
-                <span>2. Окончание существительного ({currentPhrase.nounSingular}):</span>
+            <div
+              className={`space-y-2 transition-opacity ${
+                !phraseAdjPick && !isPhraseAnswered ? 'opacity-50' : 'opacity-100'
+              }`}
+            >
+              <div className="flex justify-between items-center text-xs text-zinc-500 dark:text-zinc-400 font-medium px-0.5">
+                <span>2. Окончание существительного ({currentPhrase.nounSingular})</span>
                 {phraseNounPick && (
-                  <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">{phraseNounPick}</span>
+                  <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                    {phraseNounPick}
+                  </span>
                 )}
               </div>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-4 gap-2.5">
                 {NOUN_ENDING_OPTIONS.map((ending, index) => {
                   const isPicked = phraseNounPick === ending;
-                  let style =
-                    'bg-zinc-50 dark:bg-zinc-800/60 text-zinc-900 dark:text-zinc-100 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800';
-
-                  if (isPhraseAnswered) {
-                    if (ending === currentPhrase.nounEnding) {
-                      style = 'border-emerald-500/60 bg-emerald-500/10 text-emerald-950 dark:text-emerald-200';
-                    } else if (isPicked) {
-                      style = 'border-rose-500/60 bg-rose-500/10 text-rose-950 dark:text-rose-200';
-                    } else {
-                      style = 'opacity-30 border-zinc-200 dark:border-zinc-800';
-                    }
-                  } else if (isPicked) {
-                    style = 'border-zinc-900 dark:border-zinc-100 bg-zinc-200 dark:bg-zinc-700 font-semibold';
-                  }
+                  const isRight = ending === currentPhrase.nounEnding;
 
                   return (
-                    <button
+                    <DrillOptionButton
                       key={ending}
-                      onClick={() => handlePhraseNounClick(ending)}
+                      variant="tile"
+                      label={ending}
+                      hotkey={activePhraseStep === 2 ? index + 1 : undefined}
                       disabled={isPhraseAnswered}
-                      className={`relative flex items-center justify-center py-2.5 px-2 rounded-lg border text-sm font-medium transition-all ${style}`}
-                    >
-                      <span>{ending}</span>
-                      {phraseAdjPick && !phraseNounPick && (
-                        <kbd className="absolute top-1.5 right-1.5 min-w-[16px] h-3.5 flex items-center justify-center px-0.5 text-[9px] font-mono rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
-                          {index + 1}
-                        </kbd>
-                      )}
-                    </button>
+                      isPicked={!isPhraseAnswered && isPicked}
+                      isRight={isPhraseAnswered && isRight}
+                      isWrongPicked={isPhraseAnswered && isPicked && !isRight}
+                      isDimmed={isPhraseAnswered && !isRight && !isPicked}
+                      onClick={() => handlePhraseNounClick(ending)}
+                    />
                   );
                 })}
               </div>
             </div>
           </div>
-        </div>
+        </>
       )}
-    </div>
+    </DrillShell>
   );
 };
